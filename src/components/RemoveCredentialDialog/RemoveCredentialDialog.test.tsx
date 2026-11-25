@@ -65,32 +65,6 @@ describe("RemoveCredentialDialog", () => {
     ).toBeInTheDocument();
   });
 
-  it("explains that a credential in use can't be removed", async () => {
-    const closePortal = vi.fn();
-    renderComponent(
-      <RemoveCredentialDialog
-        credentialTag={TAG}
-        credentialName={NAME}
-        modelCount={3}
-        closePortal={closePortal}
-      />,
-      { state },
-    );
-    const dialog = screen.getByRole("dialog", {
-      name: `${Label.IN_USE_TITLE} ${NAME}`,
-    });
-    expect(dialog).toHaveTextContent(
-      "3 models currently use this credential. Delete those models before removing it.",
-    );
-    expect(
-      within(dialog).queryByRole("button", { name: Label.REMOVE }),
-    ).not.toBeInTheDocument();
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: Label.CLOSE }),
-    );
-    expect(closePortal).toHaveBeenCalledTimes(1);
-  });
-
   it("closes when cancelled", async () => {
     const closePortal = vi.fn();
     renderComponent(
@@ -226,5 +200,23 @@ describe("RemoveCredentialDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: Label.REMOVE }));
 
     expect(actions).toHaveLength(0);
+  });
+
+  it("opens the new dialog for a credential in use", () => {
+    renderComponent(
+      <RemoveCredentialDialog
+        credentialTag={TAG}
+        credentialName={NAME}
+        modelCount={2}
+        closePortal={vi.fn()}
+      />,
+      { state },
+    );
+    expect(
+      within(screen.getByRole("dialog", { name: TITLE })).getByRole(
+        "radiogroup",
+        { name: Label.PICK_OPTION },
+      ),
+    ).toBeInTheDocument();
   });
 });
