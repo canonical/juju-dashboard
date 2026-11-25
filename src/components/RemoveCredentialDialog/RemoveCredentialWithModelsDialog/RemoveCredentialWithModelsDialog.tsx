@@ -2,26 +2,45 @@ import {
   Button,
   ConfirmationModal,
   Input,
+  Notification as ReactNotification,
   RadioInput,
 } from "@canonical/react-components";
 import type { JSX } from "react";
 import { useState } from "react";
+import { shallowEqual } from "react-redux";
 
+import useModelDestructionData from "hooks/useModelDestructionData";
 import { useQueryParams } from "hooks/useQueryParams";
 import useSyncModelsCanConfigure from "hooks/useSyncModelsCanConfigure";
+import { Label as DestroyModelsLabel } from "panels/DestroyModelsPanel/types";
 import { getWSControllerURL } from "store/general/selectors";
 import { actions as jujuActions } from "store/juju";
 import {
+  getCloudTags,
   getModelData,
   getModelList,
   getModelsByCredential,
+  getRemoveCredential,
+  getRemoveCredentialWithModels,
   getSelectedModelsForDestruction,
 } from "store/juju/selectors";
+import {
+  DestroyBlockedReason,
+  type RemoveCredentialWithModelsEntry,
+} from "store/juju/types";
 import { getDestroyBlockedReason, pluralize } from "store/juju/utils/models";
 import { useAppDispatch, useAppSelector } from "store/store";
 import { formatBulkDestructionData } from "utils/formatBulkDestructionData";
 
 import { Label } from "../types";
+
+const blockedReasons: Record<DestroyBlockedReason, string> = {
+  [DestroyBlockedReason.IS_CONTROLLER]:
+    DestroyModelsLabel.TOOLTIP_CONTROLLER_MODEL,
+  [DestroyBlockedReason.NO_ACCESS]: DestroyModelsLabel.TOOLTIP_NO_ACCESS,
+  [DestroyBlockedReason.CONNECTED_OFFERS]:
+    DestroyModelsLabel.TOOLTIP_CONNECTED_OFFERS,
+};
 
 type Props = {
   credentialTag: string;
@@ -44,6 +63,18 @@ export default function RemoveCredentialWithModelsDialog({
   const modelData = useAppSelector(getModelData);
   const modelList = useAppSelector(getModelList);
   const selectedModels = useAppSelector(getSelectedModelsForDestruction);
+  const cloudTags = useAppSelector(getCloudTags, shallowEqual);
+  // Removing the credential is run by a listener, so it keeps going if this
+  // dialog is closed and is shown again when it is reopened.
+  const operation = useAppSelector((state) =>
+    getRemoveCredentialWithModels(state, credentialTag),
+  );
+  const { running, outcome } = useAppSelector((state) =>
+    getRemoveCredential(state, credentialTag),
+  );
+  const destructionDataByUUID = useModelDestructionData(
+    (operation?.models ?? selectedModels).map(({ modelUUID }) => modelUUID),
+  );
   const [panelQs, setPanelQs] = useQueryParams<{
     panel: null | string;
     credentialTag: null | string;
@@ -56,7 +87,11 @@ export default function RemoveCredentialWithModelsDialog({
   const reviewOpen =
     panelQs.panel === "destroy-models" &&
     panelQs.credentialTag === credentialTag;
-  const { destroyable, reviewed } = formatBulkDestructionData(selectedModels);
+  const {
+    destroyable,
+    reviewed,
+    skipped: blockedModels,
+  } = formatBulkDestructionData(selectedModels);
   const allReviewed =
     destroyable.length > 0 && reviewed.length === destroyable.length;
   const someReviewed = reviewed.length > 0;
@@ -69,6 +104,25 @@ export default function RemoveCredentialWithModelsDialog({
     models.every(
       ({ modelUUID }) => modelList[modelUUID]?.canConfigure !== undefined,
     );
+  const canSubmit =
+    !operation &&
+    models.length === modelCount &&
+    blockedModels.length === 0 &&
+    allReviewed &&
+    isConfirmValid;
+  const removalFailed =
+    operation?.status === "removing" &&
+    !running &&
+    !!outcome &&
+    "error" in outcome;
+  const canRetry =
+    operation?.status === "failed" ||
+    operation?.status === "timedOut" ||
+    removalFailed;
+  // The selection is cleared once the models are being destroyed.
+  const showReviewed = !!operation || someReviewed;
+  const reviewedCount = operation?.models.length ?? reviewed.length;
+  const destroyableCount = operation?.models.length ?? destroyable.length;
 
   const handleReview = (): void => {
     if (!wsControllerURL) {
@@ -109,6 +163,61 @@ export default function RemoveCredentialWithModelsDialog({
     closePortal();
   };
 
+  const startRemoval = (
+    toDestroy: RemoveCredentialWithModelsEntry["models"],
+    credentialModels: RemoveCredentialWithModelsEntry["models"],
+  ): void => {
+    if (!wsControllerURL) {
+      return;
+    }
+    // Start the listener first so it sees any errors from destroying the models.
+    dispatch(
+      jujuActions.removeCredentialWithModelsStart({
+        credentialTag,
+        credentialName,
+        cloudTags,
+        models: credentialModels,
+        wsControllerURL,
+      }),
+    );
+    if (toDestroy.length) {
+      dispatch(
+        jujuActions.destroyModels({
+          models: toDestroy.map(({ modelUUID, modelName }) => ({
+            "model-tag": `model-${modelUUID}`,
+            ...(destructionDataByUUID[modelUUID]?.hasStorage
+              ? { "destroy-storage": true }
+              : {}),
+            modelUUID,
+            modelName,
+          })),
+          wsControllerURL,
+        }),
+      );
+    }
+  };
+
+  const handleRemoveWithModels = (): void => {
+    const destroyableModels = destroyable.map(({ modelUUID, modelName }) => ({
+      modelUUID,
+      modelName,
+    }));
+    startRemoval(destroyableModels, destroyableModels);
+    dispatch(jujuActions.clearSelectedModelsForDestruction());
+  };
+
+  const handleRetry = (entry: RemoveCredentialWithModelsEntry): void => {
+    // After a failure the other models were accepted and are still being
+    // destroyed, so only the failed ones are sent again.
+    startRemoval(
+      entry.models.filter(
+        ({ modelUUID }) =>
+          modelUUID in modelList &&
+          (entry.status !== "failed" || modelUUID in entry.failedModels),
+      ),
+      entry.models,
+    );
+  };
   return (
     <ConfirmationModal
       className="remove-credential-dialog prevent-panel-close"
@@ -120,10 +229,64 @@ export default function RemoveCredentialWithModelsDialog({
       }
       confirmButtonLabel={Label.REMOVE_WITH_MODELS}
       cancelButtonLabel={Label.CANCEL}
-      confirmButtonDisabled
-      onConfirm={handleClose}
+      confirmButtonDisabled={!canSubmit && !canRetry}
+      confirmButtonLoading={!!operation && !canRetry}
+      onConfirm={
+        operation
+          ? (): void => {
+              handleRetry(operation);
+            }
+          : handleRemoveWithModels
+      }
       close={handleClose}
     >
+      {operation?.status === "failed" ? (
+        <ReactNotification
+          severity="negative"
+          title={Label.DESTROY_FAILED}
+          messageElement="div"
+        >
+          <ul className="u-no-margin--bottom">
+            {operation.models
+              .filter(({ modelUUID }) => modelUUID in operation.failedModels)
+              .map(({ modelUUID, modelName }) => (
+                <li key={modelUUID}>
+                  {modelName}: {operation.failedModels[modelUUID]}
+                </li>
+              ))}
+          </ul>
+        </ReactNotification>
+      ) : null}
+      {operation?.status === "timedOut" ? (
+        <ReactNotification severity="negative">
+          {Label.DESTROY_TIMED_OUT}
+        </ReactNotification>
+      ) : null}
+      {removalFailed ? (
+        <ReactNotification severity="negative">
+          {outcome.error.message}
+        </ReactNotification>
+      ) : null}
+      {blockedModels.length > 0 ? (
+        <ReactNotification
+          severity="caution"
+          title={Label.MODELS_BLOCKED}
+          messageElement="div"
+        >
+          <ul className="u-no-margin--bottom">
+            {blockedModels.map(
+              ({ modelUUID, modelName, destroyBlockedReason }) => (
+                <li key={modelUUID}>
+                  {modelName}:{" "}
+                  {destroyBlockedReason
+                    ? blockedReasons[destroyBlockedReason]
+                    : null}
+                </li>
+              ),
+            )}
+          </ul>
+        </ReactNotification>
+      ) : null}
       <p>
         You cannot remove a credential that is being used by a model. This
         credential is used by {modelCount} {modelWord}.
@@ -157,12 +320,12 @@ export default function RemoveCredentialWithModelsDialog({
           {Label.REVIEW_MODELS_STEP}
           <div>
             <Button
-              appearance={allReviewed ? "positive" : undefined}
-              disabled={!canReview}
+              appearance={operation || allReviewed ? "positive" : undefined}
+              disabled={!canReview || !!operation}
               onClick={handleReview}
             >
-              {someReviewed
-                ? `${reviewed.length}/${destroyable.length} Reviewed`
+              {showReviewed
+                ? `${reviewedCount}/${destroyableCount} Reviewed`
                 : `Review ${modelCount} ${modelWord}`}
             </Button>
           </div>
@@ -174,6 +337,7 @@ export default function RemoveCredentialWithModelsDialog({
             label={`To destroy the models above, enter "${expectedConfirmString}".`}
             placeholder={expectedConfirmString}
             type="text"
+            disabled={!!operation}
             value={confirmInput}
             onChange={(ev) => {
               setConfirmInput(ev.target.value);

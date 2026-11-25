@@ -41,6 +41,10 @@ export default function RemoveCredentialDialog({
   useEffect(() => {
     if (succeeded) {
       closePortal();
+      if (modelCount) {
+        // The listener that removed the credential shows the toast and refresh.
+        return;
+      }
       toastNotification(`Credential ${credentialName} removed`, "positive");
       if (wsControllerURL) {
         dispatch(
@@ -53,6 +57,7 @@ export default function RemoveCredentialDialog({
     }
   }, [
     succeeded,
+    modelCount,
     closePortal,
     credentialName,
     dispatch,
