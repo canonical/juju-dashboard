@@ -285,6 +285,23 @@ describe("AccordionContent", () => {
     ).toBeInTheDocument();
   });
 
+  it("hides the skip button when the model can't be skipped", () => {
+    renderComponent(
+      <AccordionContent
+        modelUUID="abc123"
+        destructionData={destructionData}
+        canSkip={false}
+      />,
+      { state },
+    );
+    expect(
+      screen.queryByRole("button", { name: Label.SKIP_MODEL }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: Label.MARK_REVIEWED }),
+    ).toBeInTheDocument();
+  });
+
   it("hides action buttons when model is a controller model", () => {
     renderComponent(
       <AccordionContent

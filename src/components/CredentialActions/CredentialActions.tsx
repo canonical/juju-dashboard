@@ -16,15 +16,18 @@ import { Label } from "./types";
 type Props = {
   credentialTag: string;
   credentialName: string;
-  modelCount?: number;
 };
 
 const CredentialActions: FC<Props> = ({
   credentialTag,
   credentialName,
-  modelCount,
 }: Props) => {
-  const { openPortal, closePortal, isOpen, Portal } = usePortal();
+  // The dialog closes itself, so it can close the review panel first on Escape
+  // and stay open while the panel is used.
+  const { openPortal, closePortal, isOpen, Portal } = usePortal({
+    closeOnOutsideClick: false,
+    closeOnEsc: false,
+  });
   const dispatch = useAppDispatch();
   const wsControllerURL = useAppSelector(getWSControllerURL);
 
@@ -35,7 +38,6 @@ const CredentialActions: FC<Props> = ({
           <RemoveCredentialDialog
             credentialTag={credentialTag}
             credentialName={credentialName}
-            modelCount={modelCount}
             closePortal={closePortal}
           />
         </Portal>
@@ -69,6 +71,7 @@ const CredentialActions: FC<Props> = ({
                   }),
                 );
               }
+              dispatch(jujuActions.clearSelectedModelsForDestruction());
               openPortal(event);
             }}
           >

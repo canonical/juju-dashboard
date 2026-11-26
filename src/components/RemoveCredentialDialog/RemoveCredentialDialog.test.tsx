@@ -10,6 +10,7 @@ import type { RootState } from "store/store";
 import { configFactory, generalStateFactory } from "testing/factories/general";
 import {
   cloudInfoStateFactory,
+  credentialContentsStateFactory,
   jujuStateFactory,
 } from "testing/factories/juju/juju";
 import { rootStateFactory } from "testing/factories/root";
@@ -65,39 +66,12 @@ describe("RemoveCredentialDialog", () => {
     ).toBeInTheDocument();
   });
 
-  it("explains that a credential in use can't be removed", async () => {
-    const closePortal = vi.fn();
-    renderComponent(
-      <RemoveCredentialDialog
-        credentialTag={TAG}
-        credentialName={NAME}
-        modelCount={3}
-        closePortal={closePortal}
-      />,
-      { state },
-    );
-    const dialog = screen.getByRole("dialog", {
-      name: `${Label.IN_USE_TITLE} ${NAME}`,
-    });
-    expect(dialog).toHaveTextContent(
-      "3 models currently use this credential. Delete those models before removing it.",
-    );
-    expect(
-      within(dialog).queryByRole("button", { name: Label.REMOVE }),
-    ).not.toBeInTheDocument();
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: Label.CLOSE }),
-    );
-    expect(closePortal).toHaveBeenCalledTimes(1);
-  });
-
   it("closes when cancelled", async () => {
     const closePortal = vi.fn();
     renderComponent(
       <RemoveCredentialDialog
         credentialTag={TAG}
         credentialName={NAME}
-        modelCount={0}
         closePortal={closePortal}
       />,
       { state },
@@ -113,7 +87,6 @@ describe("RemoveCredentialDialog", () => {
       <RemoveCredentialDialog
         credentialTag={TAG}
         credentialName={NAME}
-        modelCount={0}
         closePortal={closePortal}
       />,
       { state, store },
@@ -184,7 +157,6 @@ describe("RemoveCredentialDialog", () => {
       <RemoveCredentialDialog
         credentialTag={TAG}
         credentialName={NAME}
-        modelCount={0}
         closePortal={closePortal}
       />,
       { state, store },
@@ -218,7 +190,6 @@ describe("RemoveCredentialDialog", () => {
       <RemoveCredentialDialog
         credentialTag={TAG}
         credentialName={NAME}
-        modelCount={0}
         closePortal={vi.fn()}
       />,
       { state, store },
@@ -226,5 +197,35 @@ describe("RemoveCredentialDialog", () => {
     await userEvent.click(screen.getByRole("button", { name: Label.REMOVE }));
 
     expect(actions).toHaveLength(0);
+  });
+
+  it("opens the RemoveCredentialWithModelsDialog for a credential in use", () => {
+    state.juju.credentialContents = credentialContentsStateFactory.build({
+      contents: {
+        [TAG]: {
+          result: {
+            content: { "auth-type": "access-key", cloud: "aws", name: NAME },
+            models: [
+              { model: "model1", access: "admin" },
+              { model: "model2", access: "admin" },
+            ],
+          },
+        },
+      },
+    });
+    renderComponent(
+      <RemoveCredentialDialog
+        credentialTag={TAG}
+        credentialName={NAME}
+        closePortal={vi.fn()}
+      />,
+      { state },
+    );
+    expect(
+      within(screen.getByRole("dialog", { name: TITLE })).getByRole(
+        "radiogroup",
+        { name: Label.PICK_OPTION },
+      ),
+    ).toBeInTheDocument();
   });
 });

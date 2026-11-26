@@ -1,13 +1,23 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { Label as CredentialActionsLabel } from "components/CredentialActions/types";
 import { LoadingSpinnerTestId } from "components/LoadingSpinner";
+import { RemoveCredentialDialogLabel } from "components/RemoveCredentialDialog";
+import { Label as AccordionLabel } from "panels/DestroyModelsPanel/AccordionContent/types";
+import { Label as PanelLabel } from "panels/DestroyModelsPanel/types";
+import Panels from "panels/Panels";
 import { actions as jujuActions } from "store/juju";
 import type { RootState } from "store/store";
 import { configFactory, generalStateFactory } from "testing/factories/general";
+import { modelStatusInfoFactory } from "testing/factories/juju/ClientV8";
+import { modelInfoFactory } from "testing/factories/juju/ModelManagerV11";
 import {
   cloudInfoStateFactory,
+  credentialContentsStateFactory,
   jujuStateFactory,
+  modelDataFactory,
+  modelListInfoFactory,
   userCredentialsStateFactory,
 } from "testing/factories/juju/juju";
 import { rootStateFactory } from "testing/factories/root";
@@ -303,5 +313,105 @@ describe("CredentialsIndex", () => {
 
     const button = screen.getByRole("button", { name: Label.ADD_CREDENTIAL });
     expect(button).toHaveAttribute("aria-disabled", "true");
+  });
+
+  describe("removing a credential that is in use", () => {
+    beforeEach(() => {
+      state.juju = jujuStateFactory.build({
+        cloudInfo: state.juju.cloudInfo,
+        userCredentials: state.juju.userCredentials,
+        credentialContents: credentialContentsStateFactory.build({
+          contents: {
+            [AWS_TAG]: {
+              result: {
+                content: {
+                  "auth-type": "access-key",
+                  cloud: "aws",
+                  name: "default",
+                },
+                models: [{ model: "model1", access: "admin" }],
+              },
+            },
+          },
+        }),
+        modelData: {
+          abc123: modelDataFactory.build({
+            uuid: "abc123",
+            model: modelStatusInfoFactory.build({ name: "model1" }),
+            info: modelInfoFactory.build({ "cloud-credential-tag": AWS_TAG }),
+          }),
+        },
+        models: {
+          abc123: modelListInfoFactory.build({
+            uuid: "abc123",
+            canConfigure: true,
+          }),
+        },
+      });
+    });
+
+    it("keeps the dialog open when the review panel is closed", async () => {
+      const { router } = renderComponent(
+        <>
+          <CredentialsIndex />
+          <Panels />
+        </>,
+        { state },
+      );
+      const reviewSearch = `?panel=destroy-models&credentialTag=${AWS_TAG}`;
+      // Open the remove dialog for the credential that is in use.
+      await userEvent.click(
+        within(screen.getByRole("row", { name: /default/ })).getByRole(
+          "button",
+          { name: CredentialActionsLabel.TOGGLE },
+        ),
+      );
+      await userEvent.click(
+        screen.getByRole("menuitem", { name: CredentialActionsLabel.REMOVE }),
+      );
+      const dialog = screen.getByRole("dialog", {
+        name: "Remove credential default",
+      });
+      // Opening the review panel keeps the dialog open.
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Review 1 model" }),
+      );
+      expect(router.state.location.search).toBe(reviewSearch);
+      expect(dialog).toBeInTheDocument();
+      // Closing the panel with its Cancel button keeps the dialog open.
+      const panel = screen.getByRole("dialog", { name: "Review 1 model" });
+      await userEvent.click(
+        within(panel).getByRole("button", {
+          name: AccordionLabel.MARK_REVIEWED,
+        }),
+      );
+      await userEvent.click(
+        within(panel).getByRole("button", { name: PanelLabel.CANCEL }),
+      );
+      expect(router.state.location.search).toBe("");
+      expect(dialog).toBeInTheDocument();
+      // Clicking the dialog while the panel is open keeps both open.
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "1/1 Reviewed" }),
+      );
+      await userEvent.click(within(dialog).getByText(/You cannot remove/));
+      expect(router.state.location.search).toBe(reviewSearch);
+      expect(dialog).toBeInTheDocument();
+      // The dialog's Cancel closes the panel first and keeps the dialog open.
+      await userEvent.click(
+        within(dialog).getByRole("button", {
+          name: RemoveCredentialDialogLabel.CANCEL,
+        }),
+      );
+      expect(router.state.location.search).toBe("");
+      expect(dialog).toBeInTheDocument();
+      // Cancel again closes the dialog.
+      await userEvent.click(
+        within(dialog).getByRole("button", {
+          name: RemoveCredentialDialogLabel.CANCEL,
+        }),
+      );
+      expect(dialog).not.toBeInTheDocument();
+    });
   });
 });

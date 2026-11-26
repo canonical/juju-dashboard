@@ -4,6 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { RemoveCredentialDialogLabel } from "components/RemoveCredentialDialog";
 import { actions as jujuActions } from "store/juju";
 import { configFactory, generalStateFactory } from "testing/factories/general";
+import {
+  jujuStateFactory,
+  modelSelectionParamsFactory,
+} from "testing/factories/juju/juju";
 import { rootStateFactory } from "testing/factories/root";
 import { createStore, renderComponent } from "testing/utils";
 
@@ -36,11 +40,7 @@ describe("CredentialActions", () => {
     });
     const [store, actions] = createStore(state, { trackActions: true });
     renderComponent(
-      <CredentialActions
-        credentialTag={TAG}
-        credentialName={NAME}
-        modelCount={0}
-      />,
+      <CredentialActions credentialTag={TAG} credentialName={NAME} />,
       { state, store },
     );
     await userEvent.click(screen.getByRole("button", { name: Label.TOGGLE }));
@@ -60,5 +60,25 @@ describe("CredentialActions", () => {
     expect(
       screen.queryByRole("menuitem", { name: Label.REMOVE }),
     ).not.toBeInTheDocument();
+  });
+
+  it("clears the modelsSelectedForDestruction state when opened", async () => {
+    const state = rootStateFactory.build({
+      juju: jujuStateFactory.build({
+        modelsSelectedForDestruction: [
+          modelSelectionParamsFactory.build({ modelUUID: "ghi789" }),
+        ],
+      }),
+    });
+    const store = createStore(state);
+    renderComponent(
+      <CredentialActions credentialTag={TAG} credentialName={NAME} />,
+      { state, store },
+    );
+    await userEvent.click(screen.getByRole("button", { name: Label.TOGGLE }));
+    await userEvent.click(screen.getByRole("menuitem", { name: Label.REMOVE }));
+    expect(store.getState().juju.modelsSelectedForDestruction).toStrictEqual(
+      [],
+    );
   });
 });
