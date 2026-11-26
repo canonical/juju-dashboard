@@ -213,6 +213,20 @@ export type RemoveCredentialEntry = {
 
 export type RemoveCredentialState = Record<string, RemoveCredentialEntry>;
 
+// The models that couldn't be changed, with the server's message for each.
+export type FailedModels = Record<string, string>;
+
+export type ChangeModelCredentialEntry = {
+  running: boolean;
+  status: "initiated" | "pending" | null;
+  outcome: null | ProcessOutcome<FailedModels>;
+};
+
+export type ChangeModelCredentialState = Record<
+  string,
+  ChangeModelCredentialEntry
+>;
+
 export type AddCredentialEntry = {
   cloud: string;
   name: string;
@@ -289,5 +303,6 @@ export type JujuState = {
   addModelState: AddModelState;
   blockState: BlockState;
   removeCredential: RemoveCredentialState;
+  changeModelCredential: ChangeModelCredentialState;
   addCredentialState: AddCredentialState;
 };

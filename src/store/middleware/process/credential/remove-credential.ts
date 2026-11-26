@@ -30,7 +30,7 @@ export async function* runRemoveCredential(
   });
   yield { status: "pending" };
   const result = await request;
-  const error = result.results[0]?.error;
+  const error = result.results?.[0]?.error;
   if (error) {
     throw new Error(error.message);
   }
