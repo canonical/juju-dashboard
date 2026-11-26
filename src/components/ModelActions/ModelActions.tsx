@@ -12,7 +12,7 @@ import { Link } from "react-router";
 
 import DestroyModelDialog from "components/DestroyModelDialog";
 import useCanAccessReBACAdmin from "hooks/useCanAccessReBACAdmin";
-import { useCanConfigureModelWithUUID } from "hooks/useCanConfigureModel";
+import { useCanConfigureModelStatus } from "hooks/useCanConfigureModel";
 import useModelMigrationData from "hooks/useModelMigrationData";
 import useModelStatus from "hooks/useModelStatus";
 import type { SetParams } from "hooks/useQueryParams";
@@ -154,7 +154,8 @@ const ModelActions: FC<Props> = ({
     qualifier: null,
   });
   const dispatch = useAppDispatch();
-  const canConfigureModel = useCanConfigureModelWithUUID(false, modelUUID);
+  const { canConfigure: canConfigureModel, loaded: canConfigureLoaded } =
+    useCanConfigureModelStatus(false, modelUUID);
   const modelStatusData = useModelStatus(modelUUID);
   const isController = modelStatusData?.info?.["is-controller"];
   const isJuju = useAppSelector(getIsJuju);
@@ -184,7 +185,8 @@ const ModelActions: FC<Props> = ({
   const wsControllerURL = useAppSelector(getWSControllerURL);
 
   useEffect(() => {
-    if (wsControllerURL) {
+    // A pending check would otherwise be stored as no access.
+    if (canConfigureLoaded && wsControllerURL) {
       dispatch(
         jujuActions.setModelCanConfigure({
           modelUUID,
@@ -193,7 +195,13 @@ const ModelActions: FC<Props> = ({
         }),
       );
     }
-  }, [dispatch, modelUUID, canConfigureModel, wsControllerURL]);
+  }, [
+    dispatch,
+    modelUUID,
+    canConfigureModel,
+    canConfigureLoaded,
+    wsControllerURL,
+  ]);
 
   return (
     <>

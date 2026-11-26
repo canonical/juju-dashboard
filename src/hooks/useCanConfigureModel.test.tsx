@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { JSX, PropsWithChildren } from "react";
 import { Provider } from "react-redux";
 import { BrowserRouter, Route, Routes } from "react-router";
@@ -17,6 +17,8 @@ import {
 } from "testing/factories/general";
 import {
   modelInfoFactory,
+  modelInfoResultFactory,
+  modelInfoResultsFactory,
   modelUserInfoFactory,
 } from "testing/factories/juju/ModelManagerV10";
 import { rebacAllowedFactory } from "testing/factories/juju/jimm";
@@ -28,7 +30,7 @@ import {
 import { renderWrappedHook, createStore } from "testing/utils";
 
 import useCanConfigureModel, {
-  useCanConfigureModelWithUUID,
+  useCanConfigureModelStatus,
 } from "./useCanConfigureModel";
 
 const generateContainer =
@@ -237,25 +239,47 @@ describe("useCanConfigureModel", () => {
     expect(result.current).toBe(false);
   });
 
-  it("checks model with UUID", () => {
+  it("reports the Juju check as loaded only once the model status has loaded", () => {
     if (state.general.config) {
       state.general.config.isJuju = true;
     }
-    state.juju.modelData.abc123.info = modelInfoFactory.build({
-      uuid: "abc123",
-      name: "test1",
-      "controller-uuid": "controller123",
-      users: [
-        modelUserInfoFactory.build({
-          user: "eggman@external",
-          access: "admin",
-        }),
-      ],
-    });
+    delete state.juju.modelData.abc123.info;
+    const store = createStore(state);
     const { result } = renderWrappedHook(
-      () => useCanConfigureModelWithUUID(false, "abc123"),
-      { state },
+      () => useCanConfigureModelStatus(false, "abc123"),
+      { store },
     );
-    expect(result.current).toBe(true);
+    expect(result.current).toStrictEqual({
+      canConfigure: false,
+      loaded: false,
+    });
+
+    act(() => {
+      store.dispatch(
+        jujuActions.updateModelInfo({
+          modelInfo: modelInfoResultsFactory.build({
+            results: [
+              modelInfoResultFactory.build({
+                error: undefined,
+                result: modelInfoFactory.build({
+                  uuid: "abc123",
+                  users: [
+                    modelUserInfoFactory.build({
+                      user: "eggman@external",
+                      access: "admin",
+                    }),
+                  ],
+                }),
+              }),
+            ],
+          }),
+          wsControllerURL: "wss://jimm.jujucharms.com/api",
+        }),
+      );
+    });
+    expect(result.current).toStrictEqual({
+      canConfigure: true,
+      loaded: true,
+    });
   });
 });
