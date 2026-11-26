@@ -342,6 +342,21 @@ describe("reducers", () => {
     ).toStrictEqual({});
   });
 
+  it("clearModelData resets the change model credential state", () => {
+    const state = jujuStateFactory.build({
+      changeModelCredential: {
+        "cloudcred-aws_admin_default": {
+          running: false,
+          status: "pending",
+          outcome: { result: {} },
+        },
+      },
+    });
+    expect(
+      reducer(state, actions.clearModelData()).changeModelCredential,
+    ).toStrictEqual({});
+  });
+
   it("destroyModels", () => {
     const state = jujuStateFactory.build();
     const destroyModelParams = [
@@ -2634,6 +2649,205 @@ describe("reducers", () => {
           running: false,
           status: "pending",
           outcome: { error: { message: "Something", source: "Something" } },
+        },
+      });
+    });
+  });
+
+  describe("changeModelCredential", () => {
+    const credentialTag = "cloudcred-aws_eggman@external_old-cred";
+    const wsControllerURL = "wss://example.com/api";
+
+    describe("set fields", () => {
+      let state: JujuState;
+
+      beforeEach(() => {
+        state = jujuStateFactory.build({
+          changeModelCredential: {
+            [credentialTag]: {
+              running: true,
+              status: null,
+              outcome: null,
+            },
+          },
+        });
+      });
+
+      it("updates running", () => {
+        const result = reducer(
+          state,
+          actions.setChangeModelCredentialRunning({
+            credentialTag,
+            running: false,
+            wsControllerURL,
+          }),
+        );
+
+        expect(result.changeModelCredential).toStrictEqual({
+          [credentialTag]: {
+            running: false,
+            status: null,
+            outcome: null,
+          },
+        });
+      });
+
+      it("updates status", () => {
+        const result = reducer(
+          state,
+          actions.setChangeModelCredentialStatus({
+            credentialTag,
+            status: "pending",
+            wsControllerURL,
+          }),
+        );
+
+        expect(result.changeModelCredential).toStrictEqual({
+          [credentialTag]: {
+            running: true,
+            status: "pending",
+            outcome: null,
+          },
+        });
+      });
+
+      it("updates outcome", () => {
+        const result = reducer(
+          state,
+          actions.setChangeModelCredentialOutcome({
+            credentialTag,
+            outcome: { result: { abc123: "credential is not valid" } },
+            wsControllerURL,
+          }),
+        );
+
+        expect(result.changeModelCredential).toStrictEqual({
+          [credentialTag]: {
+            running: true,
+            status: null,
+            outcome: { result: { abc123: "credential is not valid" } },
+          },
+        });
+      });
+    });
+
+    it("adds new credential if not existing", () => {
+      const state = jujuStateFactory.build();
+
+      const result = reducer(
+        state,
+        actions.setChangeModelCredentialRunning({
+          credentialTag,
+          running: true,
+          wsControllerURL,
+        }),
+      );
+
+      expect(result.changeModelCredential).toStrictEqual({
+        [credentialTag]: {
+          running: true,
+          status: null,
+          outcome: null,
+        },
+      });
+    });
+
+    it("adds new credential if not existing when setting the status", () => {
+      const state = jujuStateFactory.build();
+
+      const result = reducer(
+        state,
+        actions.setChangeModelCredentialStatus({
+          credentialTag,
+          status: "pending",
+          wsControllerURL,
+        }),
+      );
+
+      expect(result.changeModelCredential).toStrictEqual({
+        [credentialTag]: {
+          running: false,
+          status: "pending",
+          outcome: null,
+        },
+      });
+    });
+
+    it("adds new credential if not existing when setting the outcome", () => {
+      const state = jujuStateFactory.build();
+
+      const result = reducer(
+        state,
+        actions.setChangeModelCredentialOutcome({
+          credentialTag,
+          outcome: { result: {} },
+          wsControllerURL,
+        }),
+      );
+
+      expect(result.changeModelCredential).toStrictEqual({
+        [credentialTag]: {
+          running: false,
+          status: null,
+          outcome: { result: {} },
+        },
+      });
+    });
+
+    it("clears a previous outcome when a new run starts", () => {
+      const state = jujuStateFactory.build({
+        changeModelCredential: {
+          [credentialTag]: {
+            running: false,
+            status: "pending",
+            outcome: { result: { abc123: "credential is not valid" } },
+          },
+        },
+      });
+
+      const result = reducer(
+        state,
+        actions.setChangeModelCredentialRunning({
+          credentialTag,
+          running: true,
+          wsControllerURL,
+        }),
+      );
+
+      expect(result.changeModelCredential).toStrictEqual({
+        [credentialTag]: {
+          running: true,
+          status: null,
+          outcome: null,
+        },
+      });
+    });
+
+    it("keeps the outcome when the run ends", () => {
+      const state = jujuStateFactory.build({
+        changeModelCredential: {
+          [credentialTag]: {
+            running: true,
+            status: "pending",
+            outcome: { result: { abc123: "credential is not valid" } },
+          },
+        },
+      });
+
+      const result = reducer(
+        state,
+        actions.setChangeModelCredentialRunning({
+          credentialTag,
+          running: false,
+          wsControllerURL,
+        }),
+      );
+
+      expect(result.changeModelCredential).toStrictEqual({
+        [credentialTag]: {
+          running: false,
+          status: "pending",
+          outcome: { result: { abc123: "credential is not valid" } },
         },
       });
     });

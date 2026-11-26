@@ -157,6 +157,7 @@ import {
   getCredentialsLoaded,
   getCredentialsError,
   getCredentialContentsState,
+  getChangeModelCredential,
   getCredentialTags,
   getCredentialsWithContents,
   getUserCredentialsState,
@@ -3944,6 +3945,39 @@ describe("getRemoveCredential", () => {
 
     expect(
       getRemoveCredential(state, "cloudcred-aws_eggman@external_my-cred"),
+    ).toStrictEqual({
+      running: false,
+      status: null,
+      outcome: null,
+    });
+  });
+});
+
+describe("getChangeModelCredential", () => {
+  it("fetches the entry for the credential", () => {
+    const entry = {
+      running: false,
+      status: "pending" as const,
+      outcome: { result: { abc123: "credential is not valid" } },
+    };
+    const state = rootStateFactory.build({
+      juju: {
+        changeModelCredential: {
+          "cloudcred-aws_eggman@external_old-cred": entry,
+        },
+      },
+    });
+
+    expect(
+      getChangeModelCredential(state, "cloudcred-aws_eggman@external_old-cred"),
+    ).toStrictEqual(entry);
+  });
+
+  it("returns default for non-existing credential", () => {
+    const state = rootStateFactory.build();
+
+    expect(
+      getChangeModelCredential(state, "cloudcred-aws_eggman@external_old-cred"),
     ).toStrictEqual({
       running: false,
       status: null,
