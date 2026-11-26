@@ -581,7 +581,7 @@ describe("ModelActions", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("dispatches setModelCanConfigure with user's permission to configure", async () => {
+    it("stores canConfigure only once the permission check has loaded", async () => {
       const [store, actions] = createStore(state, { trackActions: true });
       renderComponent(
         <ModelActions
@@ -591,20 +591,68 @@ describe("ModelActions", () => {
         />,
         { state, store },
       );
+      // Nothing is stored while the check is pending.
+      expect(
+        actions.find(
+          (action) => action.type === jujuActions.setModelCanConfigure.type,
+        ),
+      ).toBeUndefined();
 
-      const setModelCanConfigureAction = jujuActions.setModelCanConfigure({
-        modelUUID: "abc123",
-        canConfigure: false,
-        wsControllerURL: "wss://example.com/api",
+      act(() => {
+        store.dispatch(
+          jujuActions.addCheckRelation({
+            tuple: {
+              object: "user-eggman@external",
+              relation: JIMMRelation.WRITER,
+              target_object: "model-abc123",
+            },
+            allowed: true,
+          }),
+        );
       });
-
+      // It's stored once the check has loaded.
       await waitFor(() => {
         expect(
           actions.find(
-            (dispatch) => dispatch.type === setModelCanConfigureAction.type,
+            (action) => action.type === jujuActions.setModelCanConfigure.type,
           ),
-        ).toMatchObject(setModelCanConfigureAction);
+        ).toMatchObject(
+          jujuActions.setModelCanConfigure({
+            modelUUID: "abc123",
+            canConfigure: true,
+            wsControllerURL: "wss://example.com/api",
+          }),
+        );
       });
+    });
+
+    it("doesn't store canConfigure when the permission check fails", () => {
+      const [store, actions] = createStore(state, { trackActions: true });
+      renderComponent(
+        <ModelActions
+          qualifier="eggman@external"
+          modelUUID="abc123"
+          modelName="test1"
+        />,
+        { state, store },
+      );
+      act(() => {
+        store.dispatch(
+          jujuActions.addCheckRelationErrors({
+            tuple: {
+              object: "user-eggman@external",
+              relation: JIMMRelation.WRITER,
+              target_object: "model-abc123",
+            },
+            errors: "Failed",
+          }),
+        );
+      });
+      expect(
+        actions.find(
+          (action) => action.type === jujuActions.setModelCanConfigure.type,
+        ),
+      ).toBeUndefined();
     });
   });
 });

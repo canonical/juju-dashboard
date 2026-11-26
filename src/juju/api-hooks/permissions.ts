@@ -27,7 +27,7 @@ import {
 import type { ReBACAllowed } from "store/juju/types";
 import { useAppSelector } from "store/store";
 
-type PermittedResult = {
+export type PermittedResult = {
   permitted: boolean;
   loading: boolean;
   loaded: boolean;
