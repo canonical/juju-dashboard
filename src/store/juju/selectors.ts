@@ -214,6 +214,18 @@ export const getUserCredentialsState = createSelector(
 );
 
 /**
+  The user's credential tags for a cloud, or an empty list if the cloud's
+  credentials haven't been loaded.
+*/
+export const getCredentialTagsForCloud = createSelector(
+  [
+    getUserCredentialsState,
+    (_state: RootState, cloudTag: string): string => cloudTag,
+  ],
+  (userCredentials, cloudTag) => userCredentials.credentials[cloudTag] ?? [],
+);
+
+/**
   Whether the credentials have been fetched.
 */
 export const getCredentialsLoaded = createSelector(

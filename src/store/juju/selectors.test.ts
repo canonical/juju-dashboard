@@ -160,6 +160,7 @@ import {
   getCredentialContentsState,
   getChangeModelCredential,
   getCredentialTags,
+  getCredentialTagsForCloud,
   getCredentialsWithContents,
   getUserCredentialsState,
   getFilteredCredentials,
@@ -3984,6 +3985,33 @@ describe("getChangeModelCredential", () => {
       status: null,
       outcome: null,
     });
+  });
+});
+
+describe("getCredentialTagsForCloud", () => {
+  it("returns the credential tags for the cloud", () => {
+    const state = rootStateFactory.build({
+      juju: jujuStateFactory.build({
+        userCredentials: userCredentialsStateFactory.build({
+          credentials: {
+            "cloud-aws": [
+              "cloudcred-aws_eggman@external_old-cred",
+              "cloudcred-aws_eggman@external_new-cred",
+            ],
+            "cloud-gce": ["cloudcred-gce_eggman@external_gce-cred"],
+          },
+        }),
+      }),
+    });
+    expect(getCredentialTagsForCloud(state, "cloud-aws")).toStrictEqual([
+      "cloudcred-aws_eggman@external_old-cred",
+      "cloudcred-aws_eggman@external_new-cred",
+    ]);
+  });
+
+  it("returns an empty list for a cloud with no loaded credentials", () => {
+    const state = rootStateFactory.build();
+    expect(getCredentialTagsForCloud(state, "cloud-aws")).toStrictEqual([]);
   });
 });
 
