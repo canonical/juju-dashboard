@@ -189,6 +189,44 @@ describe("DestroyModelsPanel", () => {
     });
   });
 
+  it("moves focus to the next model's title after marking reviewed", async () => {
+    state.juju.modelsSelectedForDestruction = [
+      modelSelectionParamsFactory.build({
+        modelUUID: "abc123",
+        modelName: "test-model-1",
+        skipped: false,
+        reviewed: false,
+      }),
+      modelSelectionParamsFactory.build({
+        modelUUID: "def456",
+        modelName: "test-model-2",
+        skipped: false,
+        reviewed: false,
+      }),
+    ];
+    renderComponent(<DestroyModelsPanel />, { state });
+    await userEvent.click(
+      screen.getAllByRole("button", { name: AccordionLabel.MARK_REVIEWED })[0],
+    );
+    expect(screen.getByRole("tab", { name: /test-model-2/ })).toHaveFocus();
+  });
+
+  it("moves focus to the reviewed model's title after reviewing the last model", async () => {
+    state.juju.modelsSelectedForDestruction = [
+      modelSelectionParamsFactory.build({
+        modelUUID: "abc123",
+        modelName: "test-model-1",
+        skipped: false,
+        reviewed: false,
+      }),
+    ];
+    renderComponent(<DestroyModelsPanel />, { state });
+    await userEvent.click(
+      screen.getByRole("button", { name: AccordionLabel.MARK_REVIEWED }),
+    );
+    expect(screen.getByRole("tab", { name: /test-model-1/ })).toHaveFocus();
+  });
+
   it("auto-reviews all empty models when toggle is switched ON", async () => {
     state.juju.modelsSelectedForDestruction = [
       ...state.juju.modelsSelectedForDestruction,
