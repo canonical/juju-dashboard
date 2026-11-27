@@ -87,7 +87,7 @@ describe("RemoveCredentialWithModelsDialog", () => {
     });
   });
 
-  it("shows the delete steps for a credential in use", () => {
+  it("shows the delete steps for a credential in use", async () => {
     renderComponent(
       <RemoveCredentialWithModelsDialog
         credentialTag={TAG}
@@ -95,6 +95,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
         closePortal={vi.fn()}
       />,
       { state },
+    );
+    await userEvent.click(
+      screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
     );
     const dialog = screen.getByRole("dialog", { name: TITLE });
     expect(dialog).toHaveTextContent(
@@ -129,6 +132,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
         closePortal={vi.fn()}
       />,
       { state, store },
+    );
+    await userEvent.click(
+      screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
     );
     const reviewButton = screen.getByRole("button", {
       name: "Review 2 models",
@@ -170,6 +176,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
         closePortal={vi.fn()}
       />,
       { state, store },
+    );
+    await userEvent.click(
+      screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
     );
     const reviewButton = screen.getByRole("button", {
       name: "Review 2 models",
@@ -252,6 +261,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
       />,
       { state, store },
     );
+    await userEvent.click(
+      screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
+    );
     expect(
       screen.getByRole("button", { name: "1/2 Reviewed" }),
     ).toBeInTheDocument();
@@ -277,7 +289,7 @@ describe("RemoveCredentialWithModelsDialog", () => {
     );
   });
 
-  it("counts the reviewed models against every model using the credential", () => {
+  it("counts the reviewed models against every model using the credential", async () => {
     state.juju.modelsSelectedForDestruction = [
       modelSelectionParamsFactory.build({
         modelUUID: "abc123",
@@ -298,6 +310,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
         closePortal={vi.fn()}
       />,
       { state },
+    );
+    await userEvent.click(
+      screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
     );
     expect(
       screen.getByRole("button", { name: "1/2 Reviewed" }),
@@ -381,6 +396,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
       </>,
       { state },
     );
+    await userEvent.click(
+      screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
+    );
     const reviewButton = screen.getByRole("button", {
       name: "Review 2 models",
     });
@@ -391,6 +409,52 @@ describe("RemoveCredentialWithModelsDialog", () => {
     await waitFor(() => {
       expect(panel).toContainElement(document.activeElement as HTMLElement);
     });
+  });
+
+  it("shows no steps until an option is picked", () => {
+    renderComponent(
+      <RemoveCredentialWithModelsDialog
+        credentialTag={TAG}
+        credentialName={NAME}
+        closePortal={vi.fn()}
+      />,
+      { state },
+    );
+    expect(
+      screen.getByRole("radio", { name: Label.SET_NEW_CREDENTIAL }),
+    ).not.toBeChecked();
+    expect(
+      screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
+    ).not.toBeChecked();
+    expect(
+      screen.queryByText(Label.REVIEW_MODELS_STEP),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: Label.REMOVE })).toHaveAttribute(
+      "aria-disabled",
+    );
+  });
+
+  it("disables the options while a removal is running", () => {
+    state.juju.removeCredentialWithModels = {
+      [TAG]: { running: true, outcome: null },
+    };
+    renderComponent(
+      <RemoveCredentialWithModelsDialog
+        credentialTag={TAG}
+        credentialName={NAME}
+        closePortal={vi.fn()}
+      />,
+      { state },
+    );
+    expect(
+      screen.getByRole("radio", { name: Label.SET_NEW_CREDENTIAL }),
+    ).toBeDisabled();
+    const deleteOption = screen.getByRole("radio", {
+      name: Label.DELETE_MODELS_AND_CREDENTIAL,
+    });
+    expect(deleteOption).toBeDisabled();
+    expect(deleteOption).toBeChecked();
+    expect(screen.getByText(Label.REVIEW_MODELS_STEP)).toBeInTheDocument();
   });
 
   describe("removing the credential and its models", () => {
@@ -411,6 +475,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
           closePortal={vi.fn()}
         />,
         { state, store },
+      );
+      await userEvent.click(
+        screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
       );
       const removeButton = screen.getByRole("button", {
         name: Label.REMOVE_WITH_MODELS,
@@ -453,6 +520,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
           closePortal={vi.fn()}
         />,
         { state },
+      );
+      await userEvent.click(
+        screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
       );
       await userEvent.type(
         screen.getByRole("textbox", {
@@ -526,6 +596,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
         />,
         { state, store },
       );
+      await userEvent.click(
+        screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
+      );
       await userEvent.type(
         screen.getByRole("textbox", {
           name: 'To destroy the models above, enter "destroy 2 models".',
@@ -571,6 +644,9 @@ describe("RemoveCredentialWithModelsDialog", () => {
           closePortal={vi.fn()}
         />,
         { state, store },
+      );
+      await userEvent.click(
+        screen.getByRole("radio", { name: Label.DELETE_MODELS_AND_CREDENTIAL }),
       );
       await userEvent.type(
         screen.getByRole("textbox", {

@@ -79,6 +79,7 @@ export default function RemoveCredentialWithModelsDialog({
     credentialTag: null,
   });
   const [confirmInput, setConfirmInput] = useState("");
+  const [option, setOption] = useState<"delete-models" | null>(null);
   const reviewOpen =
     panelQs.panel === "destroy-models" &&
     panelQs.credentialTag === credentialTag;
@@ -127,6 +128,8 @@ export default function RemoveCredentialWithModelsDialog({
   );
   const started = running || destroying || !!outcome;
   const canRetry = !running && !destroying && !!outcome && !succeeded;
+  // A removal that is already running was started from the delete option.
+  const selectedOption = started ? "delete-models" : option;
   const canSubmit =
     !started &&
     models.length === modelCount &&
@@ -228,7 +231,11 @@ export default function RemoveCredentialWithModelsDialog({
           {Label.TITLE} <b>{credentialName}</b>
         </>
       }
-      confirmButtonLabel={Label.REMOVE_WITH_MODELS}
+      confirmButtonLabel={
+        selectedOption === "delete-models"
+          ? Label.REMOVE_WITH_MODELS
+          : Label.REMOVE
+      }
       cancelButtonLabel={Label.CANCEL}
       confirmButtonDisabled={!canSubmit && !canRetry}
       confirmButtonLoading={started && !canRetry}
@@ -293,53 +300,61 @@ export default function RemoveCredentialWithModelsDialog({
           label={Label.DELETE_MODELS_AND_CREDENTIAL}
           name="remove-credential-option"
           value="delete-models"
-          defaultChecked
+          checked={selectedOption === "delete-models"}
+          disabled={started}
+          onChange={() => {
+            setOption("delete-models");
+          }}
         />
       </div>
-      <p>
-        By destroying{" "}
-        <b>
-          {modelCount} {modelWord}
-        </b>{" "}
-        you will also be destroying all applications, machines and storage
-        within. Review before continuing
-      </p>
-      <hr className="p-rule" />
-      <ol className="u-no-margin--left">
-        <li>
-          {Label.REVIEW_MODELS_STEP}
-          <div>
-            <Button
-              appearance={started || allReviewed ? "positive" : ""}
-              disabled={!canReview || started}
-              onClick={handleReview}
-            >
-              {started || reviewed.length > 0
-                ? `${reviewedCount}/${modelCount} Reviewed`
-                : `Review ${modelCount} ${modelWord}`}
-            </Button>
-          </div>
+      {selectedOption === "delete-models" ? (
+        <>
+          <p>
+            By destroying{" "}
+            <b>
+              {modelCount} {modelWord}
+            </b>{" "}
+            you will also be destroying all applications, machines and storage
+            within. Review before continuing
+          </p>
           <hr className="p-rule" />
-        </li>
-        <li>
-          {Label.CONFIRM_REMOVAL_STEP}
-          <Input
-            label={`To destroy the models above, enter "${expectedConfirmString}".`}
-            placeholder={expectedConfirmString}
-            type="text"
-            disabled={started}
-            value={confirmInput}
-            onChange={(ev) => {
-              setConfirmInput(ev.target.value);
-            }}
-            error={
-              confirmInput.length > 0 && !isConfirmValid
-                ? `Incorrect confirmation, enter "${expectedConfirmString}" to destroy`
-                : undefined
-            }
-          />
-        </li>
-      </ol>
+          <ol className="u-no-margin--left">
+            <li>
+              {Label.REVIEW_MODELS_STEP}
+              <div>
+                <Button
+                  appearance={started || allReviewed ? "positive" : ""}
+                  disabled={!canReview || started}
+                  onClick={handleReview}
+                >
+                  {started || reviewed.length > 0
+                    ? `${reviewedCount}/${modelCount} Reviewed`
+                    : `Review ${modelCount} ${modelWord}`}
+                </Button>
+              </div>
+              <hr className="p-rule" />
+            </li>
+            <li>
+              {Label.CONFIRM_REMOVAL_STEP}
+              <Input
+                label={`To destroy the models above, enter "${expectedConfirmString}".`}
+                placeholder={expectedConfirmString}
+                type="text"
+                disabled={started}
+                value={confirmInput}
+                onChange={(ev) => {
+                  setConfirmInput(ev.target.value);
+                }}
+                error={
+                  confirmInput.length > 0 && !isConfirmValid
+                    ? `Incorrect confirmation, enter "${expectedConfirmString}" to destroy`
+                    : undefined
+                }
+              />
+            </li>
+          </ol>
+        </>
+      ) : null}
     </ConfirmationModal>
   );
 }
