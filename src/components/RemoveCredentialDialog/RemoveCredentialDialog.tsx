@@ -12,6 +12,7 @@ import {
   getCloudTags,
   getCredentialContentsState,
   getRemoveCredential,
+  getRemoveCredentialWithModels,
 } from "store/juju/selectors";
 import { removeCredential } from "store/middleware/process";
 import userCredentialsMiddleware from "store/middleware/source/user-credentials";
@@ -37,6 +38,9 @@ export default function RemoveCredentialDialog({
   const cloudTags = useAppSelector(getCloudTags, shallowEqual);
   const { running, outcome } = useAppSelector((state) =>
     getRemoveCredential(state, credentialTag),
+  );
+  const withModels = useAppSelector((state) =>
+    getRemoveCredentialWithModels(state, credentialTag),
   );
   const { contents } = useAppSelector(getCredentialContentsState);
   const modelCount = contents[credentialTag]?.result?.models?.length;
@@ -74,7 +78,8 @@ export default function RemoveCredentialDialog({
     dispatch(removeCredential.run({ wsControllerURL, credentialTag }));
   };
 
-  return modelCount ? (
+  // A run destroys the models, so keep its dialog after the count drops to 0.
+  return modelCount || withModels.running || withModels.outcome ? (
     <RemoveCredentialWithModelsDialog
       credentialTag={credentialTag}
       credentialName={credentialName}

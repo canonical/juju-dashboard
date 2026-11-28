@@ -2,9 +2,11 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { JIMMRelation } from "juju/jimm/JIMMV4";
+import { Label as DestroyModelsLabel } from "panels/DestroyModelsPanel/types";
 import Panels from "panels/Panels";
 import { actions as jujuActions } from "store/juju";
 import { DestroyBlockedReason } from "store/juju/types";
+import { removeCredentialWithModels } from "store/middleware/process";
 import type { RootState } from "store/store";
 import {
   authUserInfoFactory,
@@ -388,6 +390,393 @@ describe("RemoveCredentialWithModelsDialog", () => {
     });
     await waitFor(() => {
       expect(panel).toContainElement(document.activeElement as HTMLElement);
+    });
+  });
+
+  describe("removing the credential and its models", () => {
+    const MODELS = [
+      { modelUUID: "abc123", modelName: "model1" },
+      { modelUUID: "def456", modelName: "model2" },
+    ];
+
+    it("only allows removal when every model is reviewed and none is blocked", async () => {
+      state.juju.modelsSelectedForDestruction = MODELS.map((model) =>
+        modelSelectionParamsFactory.build({ ...model, reviewed: true }),
+      );
+      const store = createStore(state);
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      const removeButton = screen.getByRole("button", {
+        name: Label.REMOVE_WITH_MODELS,
+      });
+      expect(removeButton).toHaveAttribute("aria-disabled");
+      await userEvent.type(
+        screen.getByRole("textbox", {
+          name: 'To destroy the models above, enter "destroy 2 models".',
+        }),
+        "destroy 2 models",
+      );
+      expect(removeButton).not.toHaveAttribute("aria-disabled");
+      act(() => {
+        store.dispatch(
+          jujuActions.setModelCanConfigure({
+            modelUUID: "def456",
+            canConfigure: false,
+            wsControllerURL: WS_CONTROLLER_URL,
+          }),
+        );
+      });
+      expect(removeButton).toHaveAttribute("aria-disabled");
+    });
+
+    it("keeps removal disabled while a model skipped in the review is unreviewed", async () => {
+      // model2 was blocked when the review was seeded, and has since been
+      // given access.
+      state.juju.modelsSelectedForDestruction = [
+        modelSelectionParamsFactory.build({ ...MODELS[0], reviewed: true }),
+        modelSelectionParamsFactory.build({
+          ...MODELS[1],
+          destroyBlockedReason: DestroyBlockedReason.NO_ACCESS,
+          skipped: true,
+        }),
+      ];
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      await userEvent.type(
+        screen.getByRole("textbox", {
+          name: 'To destroy the models above, enter "destroy 2 models".',
+        }),
+        "destroy 2 models",
+      );
+      expect(
+        screen.getByRole("button", { name: Label.REMOVE_WITH_MODELS }),
+      ).toHaveAttribute("aria-disabled");
+    });
+
+    it("lists the blocked models and why before the review is opened", () => {
+      state.juju.models.def456.canConfigure = false;
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      expect(screen.getByText(Label.MODELS_BLOCKED)).toBeInTheDocument();
+      expect(
+        screen.getByText(`model2: ${DestroyModelsLabel.TOOLTIP_NO_ACCESS}`),
+      ).toBeInTheDocument();
+    });
+
+    it("lists the models using the credential that the user can't access", () => {
+      state.juju.credentialContents.contents[TAG].result?.models?.push({
+        model: "model3",
+        access: "",
+      });
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      expect(
+        screen.getByText(`model3: ${DestroyModelsLabel.TOOLTIP_NO_ACCESS}`),
+      ).toBeInTheDocument();
+    });
+
+    it("doesn't list blocked models until every model's access has loaded", () => {
+      delete state.juju.models.def456.canConfigure;
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      expect(screen.queryByText(Label.MODELS_BLOCKED)).not.toBeInTheDocument();
+    });
+
+    it("only allows removal once every model using the credential has loaded", async () => {
+      state.juju.modelsSelectedForDestruction = MODELS.map((model) =>
+        modelSelectionParamsFactory.build({ ...model, reviewed: true }),
+      );
+      state.juju.modelData.def456.info = undefined;
+      const store = createStore(state);
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      await userEvent.type(
+        screen.getByRole("textbox", {
+          name: 'To destroy the models above, enter "destroy 2 models".',
+        }),
+        "destroy 2 models",
+      );
+      const removeButton = screen.getByRole("button", {
+        name: Label.REMOVE_WITH_MODELS,
+      });
+      expect(removeButton).toHaveAttribute("aria-disabled");
+      act(() => {
+        store.dispatch(
+          jujuActions.updateModelInfo({
+            modelInfo: {
+              results: [
+                {
+                  result: modelInfoFactory.build({
+                    uuid: "def456",
+                    "cloud-credential-tag": TAG,
+                  }),
+                },
+              ],
+            },
+            wsControllerURL: WS_CONTROLLER_URL,
+          }),
+        );
+      });
+      await waitFor(() => {
+        expect(removeButton).not.toHaveAttribute("aria-disabled");
+      });
+    });
+
+    it("starts removing the credential and destroying its models", async () => {
+      state.juju.modelsSelectedForDestruction = MODELS.map((model) =>
+        modelSelectionParamsFactory.build({ ...model, reviewed: true }),
+      );
+      state.juju.modelData.abc123.storage = [];
+      const [store, actions] = createStore(state, { trackActions: true });
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      await userEvent.type(
+        screen.getByRole("textbox", {
+          name: 'To destroy the models above, enter "destroy 2 models".',
+        }),
+        "destroy 2 models",
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: Label.REMOVE_WITH_MODELS }),
+      );
+      const runAction = removeCredentialWithModels.run({
+        wsControllerURL: WS_CONTROLLER_URL,
+        credentialTag: TAG,
+        credentialName: NAME,
+        cloudTags: [],
+        models: [
+          {
+            "model-tag": "model-abc123",
+            "destroy-storage": true,
+            ...MODELS[0],
+          },
+          { "model-tag": "model-def456", ...MODELS[1] },
+        ],
+      });
+      expect(
+        actions.find((action) => action.type === runAction.type),
+      ).toMatchObject(runAction);
+    });
+
+    it("locks the confirmation while the removal runs", () => {
+      state.juju.removeCredentialWithModels[TAG] = {
+        running: true,
+        outcome: null,
+      };
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      expect(
+        screen.getByRole("textbox", {
+          name: 'To destroy the models above, enter "destroy 2 models".',
+        }),
+      ).toBeDisabled();
+    });
+
+    it("locks the confirmation while a model is being destroyed", () => {
+      state.juju.destroyModel.abc123 = {
+        loading: true,
+        errors: null,
+        loaded: false,
+        modelName: "model1",
+        totalCount: 1,
+      };
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      expect(
+        screen.getByRole("textbox", {
+          name: 'To destroy the models above, enter "destroy 2 models".',
+        }),
+      ).toBeDisabled();
+    });
+
+    it("closes once the credential is removed", () => {
+      state.juju.removeCredentialWithModels[TAG] = {
+        running: false,
+        outcome: { result: {} },
+      };
+      const closePortal = vi.fn();
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={closePortal}
+        />,
+        { state },
+      );
+      expect(closePortal).toHaveBeenCalledTimes(1);
+    });
+
+    it("lists the models that failed to destroy", () => {
+      state.juju.models.abc123.name = "model1";
+      state.juju.removeCredentialWithModels[TAG] = {
+        running: false,
+        outcome: { result: { abc123: "boom" } },
+      };
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      expect(screen.getByText(Label.DESTROY_FAILED)).toBeInTheDocument();
+      expect(screen.getByText("model1: boom")).toBeInTheDocument();
+    });
+
+    it("retries with the models that are still present", async () => {
+      delete state.juju.models.def456;
+      state.juju.removeCredentialWithModels[TAG] = {
+        running: false,
+        outcome: { result: { abc123: "boom" } },
+      };
+      const [store, actions] = createStore(state, { trackActions: true });
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: Label.REMOVE_WITH_MODELS }),
+      );
+      expect(
+        actions.find(
+          (action) => action.type === removeCredentialWithModels.run.type,
+        ),
+      ).toMatchObject({
+        payload: {
+          models: [{ "model-tag": "model-abc123", modelUUID: "abc123" }],
+        },
+      });
+    });
+
+    it("clears the previous outcome before a retry", async () => {
+      state.juju.removeCredentialWithModels[TAG] = {
+        running: false,
+        outcome: { error: { message: "still in use", source: null } },
+      };
+      const [store, actions] = createStore(state, { trackActions: true });
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: Label.REMOVE_WITH_MODELS }),
+      );
+      const clearAction = jujuActions.clearRemoveCredentialWithModels({
+        credentialTag: TAG,
+        wsControllerURL: WS_CONTROLLER_URL,
+      });
+      const clearIndex = actions.findIndex(
+        (action) => action.type === clearAction.type,
+      );
+      const runIndex = actions.findIndex(
+        (action) => action.type === removeCredentialWithModels.run.type,
+      );
+      expect(actions[clearIndex]).toMatchObject(clearAction);
+      expect(clearIndex).toBeLessThan(runIndex);
+    });
+
+    it("shows why removing the credential failed", () => {
+      state.juju.removeCredentialWithModels[TAG] = {
+        running: false,
+        outcome: { error: { message: "still in use", source: null } },
+      };
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      expect(screen.getByText("still in use")).toBeInTheDocument();
+    });
+
+    it("retries only the removal when it was refused", async () => {
+      state.juju.models = {};
+      state.juju.removeCredentialWithModels[TAG] = {
+        running: false,
+        outcome: { error: { message: "still in use", source: null } },
+      };
+      const [store, actions] = createStore(state, { trackActions: true });
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: Label.REMOVE_WITH_MODELS }),
+      );
+      expect(
+        actions.find(
+          (action) => action.type === removeCredentialWithModels.run.type,
+        ),
+      ).toMatchObject({ payload: { models: [] } });
     });
   });
 });

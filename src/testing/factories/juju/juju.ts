@@ -245,6 +245,7 @@ export const jujuStateFactory = Factory.define<JujuState>(() => ({
   blockState: {},
   removeCredential: {},
   changeModelCredential: {},
+  removeCredentialWithModels: {},
   addCredentialState: {},
 }));
 
