@@ -9,6 +9,7 @@ import Logo from "components/Logo";
 import PrimaryNav from "components/PrimaryNav";
 import ToastNotifications from "components/ToastNotifications";
 import { DARK_THEME } from "consts";
+import useAddCredentialToaster from "hooks/useAddCredentialToaster";
 import useAnalytics from "hooks/useAnalytics";
 import useFeatureFlags from "hooks/useFeatureFlags";
 import useModelDestructionToaster from "hooks/useModelDestructionToaster";
@@ -39,6 +40,7 @@ const BaseLayout: FC = () => {
   }, [location, sendAnalytics]);
 
   useModelDestructionToaster();
+  useAddCredentialToaster();
 
   return (
     <>
