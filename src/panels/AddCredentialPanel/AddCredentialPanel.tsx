@@ -6,17 +6,26 @@ import { useId, useMemo, useState } from "react";
 import FormikFormData from "components/FormikFormData";
 import Panel from "components/Panel";
 import { usePanelQueryParams } from "panels/hooks";
+import { getWSControllerURL } from "store/general/selectors";
 import { getCloudInfoState } from "store/juju/selectors";
-import { useAppSelector } from "store/store";
+import { extractCloudName } from "store/juju/utils/models";
+import { addCredential } from "store/middleware/process";
+import { useAppDispatch, useAppSelector } from "store/store";
 import { testId } from "testing/utils";
 
 import Fields from "./Fields/Fields";
-import type { FormFields } from "./Fields/types";
+import { FieldName, type FormFields } from "./Fields/types";
 import { Label, TestId } from "./types";
-import { EMPTY_FORM_FIELDS, getValidationSchema } from "./utils";
+import {
+  EMPTY_FORM_FIELDS,
+  getCredentialAttrs,
+  getValidationSchema,
+} from "./utils";
 
 const AddCredentialPanel: FC = () => {
   const formId = useId();
+  const dispatch = useAppDispatch();
+  const wsControllerURL = useAppSelector(getWSControllerURL);
   const { clouds } = useAppSelector(getCloudInfoState);
   const validationSchema = useMemo(() => getValidationSchema(clouds), [clouds]);
   const [isValid, setIsValid] = useState<boolean>(false);
@@ -50,8 +59,20 @@ const AddCredentialPanel: FC = () => {
         initialValues={EMPTY_FORM_FIELDS}
         validateOnMount
         validationSchema={validationSchema}
-        // Submit will be handled later
-        onSubmit={(_values) => {
+        onSubmit={(values) => {
+          const cloudType = clouds?.[values[FieldName.CLOUD]]?.type;
+          if (!wsControllerURL || !cloudType) {
+            return;
+          }
+          dispatch(
+            addCredential.run({
+              wsControllerURL,
+              cloud: extractCloudName(values[FieldName.CLOUD]),
+              name: values[FieldName.NAME],
+              authType: values[FieldName.AUTH_TYPE],
+              attrs: getCredentialAttrs(values, cloudType),
+            }),
+          );
           handleRemovePanelQueryParams();
         }}
       >

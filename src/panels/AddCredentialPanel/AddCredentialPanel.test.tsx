@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { addCredential } from "store/middleware/process";
 import type { RootState } from "store/store";
 import { rootStateFactory } from "testing/factories";
 import { generalStateFactory, configFactory } from "testing/factories/general";
@@ -8,7 +9,7 @@ import {
   cloudInfoStateFactory,
   jujuStateFactory,
 } from "testing/factories/juju/juju";
-import { renderComponent } from "testing/utils";
+import { createStore, renderComponent } from "testing/utils";
 
 import AddCredentialPanel from "./AddCredentialPanel";
 import { Label as FieldsLabel } from "./Fields/types";
@@ -158,5 +159,51 @@ describe("AddCredentialPanel", () => {
     expect(
       screen.getByRole("button", { name: Label.SUBMIT }),
     ).not.toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("adds the credential and closes the panel", async () => {
+    const [store, actions] = createStore(state, { trackActions: true });
+    const { router } = renderComponent(<AddCredentialPanel />, {
+      store,
+      url: "/?panel=add-credential",
+    });
+
+    // Fill in and submit the form for an AWS credential.
+    await userEvent.type(
+      screen.getByRole("textbox", { name: FieldsLabel.NAME }),
+      "my-credential",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: FieldsLabel.CLOUD }),
+      "cloud-aws",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: FieldsLabel.REGION }),
+      "us-east-1",
+    );
+    await userEvent.type(screen.getByLabelText(/Access Key/), "my-key");
+    await userEvent.type(screen.getByLabelText(/Secret Key/), "my-secret");
+    await userEvent.click(screen.getByRole("button", { name: Label.SUBMIT }));
+
+    const expected = addCredential.run({
+      wsControllerURL: "wss://example.com/api",
+      cloud: "aws",
+      name: "my-credential",
+      authType: "access-key",
+      attrs: {
+        "access-key": "my-key",
+        "secret-key": "my-secret",
+        region: "us-east-1",
+      },
+    });
+    await waitFor(() => {
+      expect(
+        actions.find((dispatch) => dispatch.type === expected.type),
+      ).toMatchObject(expected);
+    });
+    // The panel is closed by removing it from the URL.
+    await waitFor(() => {
+      expect(router.state.location.search).toBe("");
+    });
   });
 });
