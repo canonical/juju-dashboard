@@ -3,11 +3,10 @@ import userEvent from "@testing-library/user-event";
 import { Formik } from "formik";
 import { vi } from "vitest";
 
-import { MAX_FILE_SIZE } from "consts";
-
 import { FieldName, type FormFields } from "../types";
 
 import AuthField from "./AuthField";
+import { MAX_FILE_SIZE } from "./consts";
 import { Label } from "./types";
 
 describe("AuthField", () => {

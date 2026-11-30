@@ -3,10 +3,9 @@ import { useFormikContext } from "formik";
 import type { ChangeEvent, JSX } from "react";
 import { useState } from "react";
 
-import { MAX_FILE_SIZE } from "consts";
-
 import { FieldName, type AuthTypeField, type FormFields } from "../types";
 
+import { MAX_FILE_SIZE } from "./consts";
 import { Label } from "./types";
 
 const AuthField = ({ field }: { field: AuthTypeField }): JSX.Element => {
