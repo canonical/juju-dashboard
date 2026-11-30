@@ -52,8 +52,5 @@ export const getAuthTypeFields = (
   cloudType: string,
   authType: string,
 ): AuthTypeField[] => {
-  if (!cloudType || !authType) {
-    return [];
-  }
   return AUTH_TYPE_SCHEMAS[cloudType]?.authTypes[authType] ?? [];
 };
