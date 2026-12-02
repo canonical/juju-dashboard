@@ -1759,6 +1759,25 @@ export const getAddCredentialState = createSelector(
 );
 
 /**
+Fetches the entry for a credential that is being added.
+*/
+export const getAddCredential = createSelector(
+  [
+    getAddCredentialState,
+    (
+      _state: RootState,
+      credential: { cloud: string; name: string } | null,
+    ): { cloud: string; name: string } | null => credential,
+  ],
+  (addCredentialState, credential) => {
+    const entry =
+      credential &&
+      addCredentialState[`${credential.cloud}_${credential.name}`];
+    return entry ?? { running: false, outcome: null };
+  },
+);
+
+/**
 Fetches the model config defaults state.
 */
 export const getModelConfigDefaultsState = createSelector(
