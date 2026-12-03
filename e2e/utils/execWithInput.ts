@@ -7,10 +7,10 @@ export async function execWithInput(
   command: string,
   input: string,
 ): Promise<{ stdout: string; stderr: string }> {
-  const process = exec(command);
-  if (!process.child.stdin) {
+  const childProcess = exec(command);
+  if (!childProcess.child.stdin) {
     throw new Error(`couldn't write to stdin of command: ${command}`);
   }
-  process.child.stdin.end(input);
-  return process;
+  childProcess.child.stdin.end(input);
+  return childProcess;
 }
