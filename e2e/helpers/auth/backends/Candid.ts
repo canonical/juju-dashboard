@@ -50,11 +50,16 @@ async function getCandidConfig(): Promise<CandidConfig> {
 }
 
 async function setCandidConfig(config: CandidConfig): Promise<void> {
-  // Write the config
-  const writeCommand = `yq -P -oy  <<- EOF | sudo tee '${CONFIG_PATH}'
-      ${JSON.stringify(config)}
-      EOF`;
-  await exec(writeCommand);
+  // Convert the config to YAML before writing it, so that a yq failure can't leave an empty config.
+  // The input is passed via stdin, as a heredoc can't be used: yq 4.54.3 fails to parse the
+  // heredoc's indented delimiter and outputs nothing.
+  const yqProcess = exec("yq -P -oy");
+  yqProcess.child.stdin?.end(JSON.stringify(config));
+  const { stdout: yaml } = await yqProcess;
+
+  const writeProcess = exec(`sudo tee '${CONFIG_PATH}' > /dev/null`);
+  writeProcess.child.stdin?.end(yaml);
+  await writeProcess;
 
   await restartCandid();
 }
