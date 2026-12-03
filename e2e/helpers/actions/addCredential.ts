@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
+import { JujuEnv } from "../../fixtures/setup";
 import { exec, execWithInput, generateRandomName } from "../../utils";
 import type { Action } from "../action";
 import type { User } from "../auth";
@@ -28,6 +29,10 @@ export class AddCredential implements Action<CloudCredential> {
 
   async run(jujuCLI: JujuCLI): Promise<void> {
     const { cloud, name, owner } = this.credential;
+    if (jujuCLI.jujuEnv === JujuEnv.JIMM) {
+      // In JIMM credentials need to be added to the workloads controller.
+      await exec(`juju switch '${jujuCLI.controller}'`);
+    }
     // Credentials belong to the user that uploads them.
     await owner.cliLogin(jujuCLI.browser);
     // The juju snap has a private /tmp, so the file needs to be somewhere the snap's home interface
@@ -45,7 +50,7 @@ export class AddCredential implements Action<CloudCredential> {
         `yq '${expression}'`,
         clientCredentials,
       );
-      if (!credentialsYaml.startsWith("credentials:")) {
+      if (!credentialsYaml.trim()) {
         throw new Error(
           `couldn't find a client credential for the '${cloud}' cloud to copy`,
         );
@@ -63,18 +68,19 @@ export class AddCredential implements Action<CloudCredential> {
     const { cloud, name, owner } = this.credential;
     // Credentials can only be removed by their owner.
     await owner.cliLogin(jujuCLI.browser);
-    try {
-      await exec(
-        `juju remove-credential -c '${jujuCLI.controller}' '${cloud}' '${name}'`,
-      );
-    } catch (error) {
-      // The credential won't exist if the action failed before it was added. Ignore that case so
-      // that the rest of the rollback stack still runs.
-      if (!/credential .* not found/i.test(String(error))) {
-        throw error;
-      }
+    // The credential won't exist if the action failed before it was added. Skip the removal in that
+    // case so that the rest of the rollback stack still runs. If the credential does not exist then
+    // show-credential succeeds with no output.
+    const { stdout } = await exec(
+      `juju show-credential -c '${jujuCLI.controller}' '${cloud}' '${name}' --format yaml`,
+    );
+    if (!stdout.trim()) {
       console.log(`Credential '${name}' doesn't exist, skipping removal.`);
+      return;
     }
+    await exec(
+      `juju remove-credential -c '${jujuCLI.controller}' '${cloud}' '${name}'`,
+    );
   }
 
   result(): CloudCredential {
