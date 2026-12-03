@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 
-import { addFeatureFlags, juju } from "../../../utils";
+import { addFeatureFlags, execWithInput, juju } from "../../../utils";
 import { exec } from "../../../utils/exec";
 import { findLine } from "../../../utils/findLine";
 import type { Action } from "../../action";
@@ -53,13 +53,16 @@ async function setCandidConfig(config: CandidConfig): Promise<void> {
   // Convert the config to YAML before writing it, so that a yq failure can't leave an empty config.
   // The input is passed via stdin, as a heredoc can't be used: yq 4.54.3 fails to parse the
   // heredoc's indented delimiter and outputs nothing.
-  const yqProcess = exec("yq -P -oy");
-  yqProcess.child.stdin?.end(JSON.stringify(config));
-  const { stdout: yaml } = await yqProcess;
-
-  const writeProcess = exec(`sudo tee '${CONFIG_PATH}' > /dev/null`);
-  writeProcess.child.stdin?.end(yaml);
-  await writeProcess;
+  const { stdout: yaml } = await execWithInput(
+    "yq -P -oy",
+    JSON.stringify(config),
+  );
+  // yq can exit successfully without producing any output, so don't rely on its exit code to avoid
+  // overwriting the config with an empty file.
+  if (!yaml.trim()) {
+    throw new Error("yq produced empty output for the Candid config");
+  }
+  await execWithInput(`sudo tee '${CONFIG_PATH}' > /dev/null`, yaml);
 
   await restartCandid();
 }

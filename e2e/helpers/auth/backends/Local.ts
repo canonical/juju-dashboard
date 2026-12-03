@@ -1,7 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 
 import type { User } from "..";
-import { addFeatureFlags, juju } from "../../../utils";
+import { addFeatureFlags, execWithInput, juju } from "../../../utils";
 import { exec } from "../../../utils/exec";
 import type { Action } from "../../action";
 import type { JujuCLI } from "../../juju-cli";
@@ -68,8 +68,10 @@ export class CreateLocalUser implements Action<LocalUser> {
     await exec(
       `juju add-user --controller '${jujuCLI.controller}' '${this.username}'`,
     );
-    await exec(
-      `{ echo ${this.password}; echo ${this.password}; } | juju change-user-password '${this.username}'`,
+    // The password is entered, then confirmed.
+    await execWithInput(
+      `juju change-user-password '${this.username}'`,
+      `${this.password}\n${this.password}\n`,
     );
   }
 
