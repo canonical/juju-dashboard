@@ -1,6 +1,10 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { ToastCardTestId } from "components/ToastCard";
+import { actions as jujuActions } from "store/juju";
+import { addCredential } from "store/middleware/process";
+import userCredentialsMiddleware from "store/middleware/source/user-credentials";
 import type { RootState } from "store/store";
 import { rootStateFactory } from "testing/factories";
 import { generalStateFactory, configFactory } from "testing/factories/general";
@@ -8,7 +12,8 @@ import {
   cloudInfoStateFactory,
   jujuStateFactory,
 } from "testing/factories/juju/juju";
-import { renderComponent } from "testing/utils";
+import { findNotificationByText } from "testing/queries/notifications";
+import { createStore, renderComponent } from "testing/utils";
 
 import AddCredentialPanel from "./AddCredentialPanel";
 import { Label as FieldsLabel } from "./Fields/types";
@@ -155,8 +160,198 @@ describe("AddCredentialPanel", () => {
       "cloud-manual",
     );
 
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: Label.SUBMIT }),
+      ).not.toHaveAttribute("aria-disabled", "true");
+    });
+  });
+
+  it("adds the credential and closes the panel", async () => {
+    const [store, actions] = createStore(state, { trackActions: true });
+    const { router } = renderComponent(<AddCredentialPanel />, {
+      store,
+      url: "/?panel=add-credential",
+    });
+
+    // Fill in and submit the form for an AWS credential.
+    await userEvent.type(
+      screen.getByRole("textbox", { name: FieldsLabel.NAME }),
+      "my-credential",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: FieldsLabel.CLOUD }),
+      "cloud-aws",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: FieldsLabel.REGION }),
+      "us-east-1",
+    );
+    await userEvent.type(screen.getByLabelText(/Access Key/), "my-key");
+    await userEvent.type(screen.getByLabelText(/Secret Key/), "my-secret");
+    await userEvent.click(screen.getByRole("button", { name: Label.SUBMIT }));
+
+    const expected = addCredential.run({
+      wsControllerURL: "wss://example.com/api",
+      cloud: "aws",
+      name: "my-credential",
+      authType: "access-key",
+      attrs: {
+        "access-key": "my-key",
+        "secret-key": "my-secret",
+        region: "us-east-1",
+      },
+    });
+    await waitFor(() => {
+      expect(
+        actions.find((dispatch) => dispatch.type === expected.type),
+      ).toMatchObject(expected);
+    });
+    // The process middleware isn't run in these tests so create the entry that it would have made.
+    act(() => {
+      store.dispatch(
+        jujuActions.setAddCredentialRunning({
+          wsControllerURL: "wss://example.com/api",
+          cloud: "aws",
+          name: "my-credential",
+          running: true,
+        }),
+      );
+      store.dispatch(
+        jujuActions.setAddCredentialOutcome({
+          wsControllerURL: "wss://example.com/api",
+          cloud: "aws",
+          name: "my-credential",
+          outcome: { result: undefined },
+        }),
+      );
+    });
+
+    // The panel is closed after the credential is successfully added.
+    await waitFor(() => {
+      expect(router.state.location.search).toBe("");
+    });
+
+    // A success toast is displayed.
+    const card = await screen.findByTestId(ToastCardTestId.TOAST_CARD);
     expect(
-      screen.getByRole("button", { name: Label.SUBMIT }),
-    ).not.toHaveAttribute("aria-disabled", "true");
+      await findNotificationByText(card, "Credential my-credential added", {
+        appearance: "toast",
+        severity: "positive",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      actions.find(
+        (dispatch) =>
+          dispatch.type === userCredentialsMiddleware.actions.invalidate.type,
+      ),
+    ).toBeDefined();
+    expect(store.getState().juju.addCredentialState).toStrictEqual({});
+  });
+
+  it("can't be closed while the credential is being added", async () => {
+    const [store] = createStore(state, { trackActions: true });
+    const { router } = renderComponent(<AddCredentialPanel />, {
+      store,
+      url: "/?panel=add-credential",
+    });
+
+    // Fill in and submit the form for an AWS credential.
+    await userEvent.type(
+      screen.getByRole("textbox", { name: FieldsLabel.NAME }),
+      "my-credential",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: FieldsLabel.CLOUD }),
+      "cloud-aws",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: FieldsLabel.REGION }),
+      "us-east-1",
+    );
+    await userEvent.type(screen.getByLabelText(/Access Key/), "my-key");
+    await userEvent.type(screen.getByLabelText(/Secret Key/), "my-secret");
+    await userEvent.click(screen.getByRole("button", { name: Label.SUBMIT }));
+
+    // The process middleware isn't run in these tests so mark the entry as running.
+    act(() => {
+      store.dispatch(
+        jujuActions.setAddCredentialRunning({
+          wsControllerURL: "wss://example.com/api",
+          cloud: "aws",
+          name: "my-credential",
+          running: true,
+        }),
+      );
+    });
+
+    expect(screen.getByRole("button", { name: Label.CANCEL })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    await userEvent.keyboard("{Escape}");
+    expect(router.state.location.search).toBe("?panel=add-credential");
+  });
+
+  it("keeps the panel open and displays the error on failure", async () => {
+    const [store] = createStore(state, { trackActions: true });
+    const { router } = renderComponent(<AddCredentialPanel />, {
+      store,
+      url: "/?panel=add-credential",
+    });
+
+    // Fill in and submit the form for an AWS credential. A name with whitespace is not valid in
+    // the credential tag, so the controller rejects it.
+    await userEvent.type(
+      screen.getByRole("textbox", { name: FieldsLabel.NAME }),
+      "my credential",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: FieldsLabel.CLOUD }),
+      "cloud-aws",
+    );
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: FieldsLabel.REGION }),
+      "us-east-1",
+    );
+    await userEvent.type(screen.getByLabelText(/Access Key/), "my-key");
+    await userEvent.type(screen.getByLabelText(/Secret Key/), "my-secret");
+    await userEvent.click(screen.getByRole("button", { name: Label.SUBMIT }));
+
+    // The process middleware isn't run in these tests so create the entry that it would have made.
+    act(() => {
+      store.dispatch(
+        jujuActions.setAddCredentialRunning({
+          wsControllerURL: "wss://example.com/api",
+          cloud: "aws",
+          name: "my credential",
+          running: true,
+        }),
+      );
+      store.dispatch(
+        jujuActions.setAddCredentialOutcome({
+          wsControllerURL: "wss://example.com/api",
+          cloud: "aws",
+          name: "my credential",
+          outcome: {
+            error: { message: "invalid cloudcred tag", source: null },
+          },
+        }),
+      );
+    });
+
+    expect(
+      await screen.findByText("invalid cloudcred tag"),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toBe("?panel=add-credential");
+    expect(store.getState().juju.addCredentialState).toStrictEqual({});
+
+    // The form can be resubmitted.
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: Label.SUBMIT }),
+      ).not.toHaveAttribute("aria-disabled", "true");
+    });
   });
 });

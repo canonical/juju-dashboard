@@ -97,3 +97,27 @@ export const getValidationSchema = (
       ),
     });
   });
+
+/**
+ * Build the attributes of the credential to submit. Only the fields of the selected auth type are
+ * included and empty values are left out.
+ */
+export const getCredentialAttrs = (
+  values: FormFields,
+  cloudType: string,
+): Record<string, string> => {
+  const authFields = getAuthTypeFields(cloudType, values[FieldName.AUTH_TYPE]);
+  const authAttrs = values[FieldName.AUTH_ATTRS];
+  const region = values[FieldName.REGION];
+
+  const attrs: Record<string, string> = {};
+  authFields.forEach(({ name }) => {
+    if (authAttrs[name]) {
+      attrs[name] = authAttrs[name];
+    }
+  });
+  if (region) {
+    attrs[FieldName.REGION] = region;
+  }
+  return attrs;
+};

@@ -152,6 +152,7 @@ import {
   getUnitMachine,
   getSupportedJujuVersions,
   getCloudInfoState,
+  getAddCredential,
   getAddCredentialState,
   getCloudTags,
   getCredentialsLoaded,
@@ -4489,5 +4490,39 @@ describe("getAddCredentialState", () => {
       juju: jujuStateFactory.build({ addCredentialState }),
     });
     expect(getAddCredentialState(state)).toStrictEqual(addCredentialState);
+  });
+});
+
+describe("getAddCredential", () => {
+  it("fetches the entry for the credential", () => {
+    const entry = {
+      cloud: "aws",
+      name: "my-cred",
+      running: false,
+      outcome: { result: undefined },
+    };
+    const state = rootStateFactory.build({
+      juju: jujuStateFactory.build({
+        addCredentialState: { "aws_my-cred": entry },
+      }),
+    });
+    expect(
+      getAddCredential(state, { cloud: "aws", name: "my-cred" }),
+    ).toStrictEqual(entry);
+  });
+
+  it("returns default for non-existing credential", () => {
+    const state = rootStateFactory.build();
+    expect(
+      getAddCredential(state, { cloud: "aws", name: "my-cred" }),
+    ).toStrictEqual({ running: false, outcome: null });
+  });
+
+  it("returns default if there is no credential", () => {
+    const state = rootStateFactory.build();
+    expect(getAddCredential(state, null)).toStrictEqual({
+      running: false,
+      outcome: null,
+    });
   });
 });
