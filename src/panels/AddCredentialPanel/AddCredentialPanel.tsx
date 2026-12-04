@@ -42,6 +42,9 @@ const AddCredentialPanel: FC = () => {
     panel: null | string;
   }>({ panel: null });
   const scrollArea = useRef<HTMLDivElement>(null);
+  // Compare the tags by value. The cloud info is polled, and the selector returns a new array each
+  // time it is updated, even when the tags are the same, which would re-render the panel and re-run
+  // the effects that depend on the tags.
   const cloudTags = useAppSelector(getCloudTags, shallowEqual);
   const [submitted, setSubmitted] = useState<{
     cloud: string;
