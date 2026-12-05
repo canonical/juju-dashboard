@@ -3,6 +3,7 @@ export { exec } from "./exec";
 export { execIfModelExists } from "./execIfModelExists";
 export { execWithInput } from "./execWithInput";
 export { expandAccordionTab } from "./expandAccordionTab";
+export { fillAddCredentialForm } from "./fillAddCredentialForm";
 export { findLine } from "./findLine";
 export { modelRow, waitForModelsDestroyed } from "./waitForModelsDestroyed";
 export { generateRandomName } from "./generateRandomName";
