@@ -9,26 +9,33 @@ import { getActiveUser, getModelUUIDFromList } from "store/juju/selectors";
 import { canAdministerModel } from "store/juju/utils/models";
 import { useAppSelector } from "store/store";
 
+type CanConfigureStatus = {
+  canConfigure: boolean;
+  loaded: boolean;
+};
+
 const useCheckJujuPermissions = (
   modelUUID?: null | string,
   enabled: boolean = false,
-): boolean => {
+): CanConfigureStatus => {
   const activeUser = useAppSelector((state) => getActiveUser(state, modelUUID));
   const modelStatusData = useModelStatus(modelUUID);
-  return (
-    enabled &&
-    !!activeUser &&
-    canAdministerModel(activeUser, modelStatusData?.info?.users)
-  );
+  return {
+    canConfigure:
+      enabled &&
+      !!activeUser &&
+      canAdministerModel(activeUser, modelStatusData?.info?.users),
+    loaded: !!activeUser && !!modelStatusData?.info,
+  };
 };
 
 const useCheckJIMMPermissions = (
   modelUUID?: null | string,
   enabled: boolean = false,
   cleanup: boolean = false,
-): boolean => {
+): CanConfigureStatus => {
   const controllerUser = useAppSelector(getControllerUserTag);
-  const { permitted } = useCheckPermissions(
+  const { permitted, loaded } = useCheckPermissions(
     enabled && controllerUser && modelUUID
       ? {
           object: controllerUser,
@@ -38,13 +45,13 @@ const useCheckJIMMPermissions = (
       : null,
     cleanup,
   );
-  return permitted;
+  return { canConfigure: permitted, loaded };
 };
 
-export const useCanConfigureModelWithUUID = (
+export const useCanConfigureModelStatus = (
   cleanup?: boolean,
   modelUUID: null | string = null,
-): boolean => {
+): CanConfigureStatus => {
   const isJuju = useAppSelector(getIsJuju);
   const jujuPermissions = useCheckJujuPermissions(modelUUID, isJuju);
   const jimmPermissions = useCheckJIMMPermissions(modelUUID, !isJuju, cleanup);
@@ -62,7 +69,7 @@ const useCanConfigureModel = (
   const modelUUID = useAppSelector((state) =>
     getModelUUIDFromList(state, modelName, qualifier),
   );
-  return useCanConfigureModelWithUUID(cleanup, modelUUID);
+  return useCanConfigureModelStatus(cleanup, modelUUID).canConfigure;
 };
 
 export default useCanConfigureModel;

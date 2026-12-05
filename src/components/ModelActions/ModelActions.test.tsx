@@ -581,7 +581,7 @@ describe("ModelActions", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("dispatches setModelCanConfigure with user's permission to configure", async () => {
+    it("stores canConfigure only once the permission check has loaded", async () => {
       const [store, actions] = createStore(state, { trackActions: true });
       renderComponent(
         <ModelActions
@@ -591,19 +591,30 @@ describe("ModelActions", () => {
         />,
         { state, store },
       );
+      const isSetModelCanConfigure = (action: { type: string }): boolean =>
+        action.type === jujuActions.setModelCanConfigure.type;
+      expect(actions.find(isSetModelCanConfigure)).toBeUndefined();
 
-      const setModelCanConfigureAction = jujuActions.setModelCanConfigure({
-        modelUUID: "abc123",
-        canConfigure: false,
-        wsControllerURL: "wss://example.com/api",
+      act(() => {
+        store.dispatch(
+          jujuActions.addCheckRelation({
+            tuple: {
+              object: "user-eggman@external",
+              relation: JIMMRelation.WRITER,
+              target_object: "model-abc123",
+            },
+            allowed: true,
+          }),
+        );
       });
-
       await waitFor(() => {
-        expect(
-          actions.find(
-            (dispatch) => dispatch.type === setModelCanConfigureAction.type,
-          ),
-        ).toMatchObject(setModelCanConfigureAction);
+        expect(actions.find(isSetModelCanConfigure)).toMatchObject(
+          jujuActions.setModelCanConfigure({
+            modelUUID: "abc123",
+            canConfigure: true,
+            wsControllerURL: "wss://example.com/api",
+          }),
+        );
       });
     });
   });
