@@ -1,7 +1,5 @@
 import {
-  Button,
   ConfirmationModal,
-  Modal,
   Notification as ReactNotification,
 } from "@canonical/react-components";
 import type { JSX } from "react";
@@ -16,6 +14,7 @@ import userCredentialsMiddleware from "store/middleware/source/user-credentials"
 import { useAppDispatch, useAppSelector } from "store/store";
 import { toastNotification } from "utils/toastNotification";
 
+import RemoveCredentialWithModelsDialog from "./RemoveCredentialWithModelsDialog";
 import { Label } from "./types";
 
 type Props = {
@@ -73,22 +72,12 @@ export default function RemoveCredentialDialog({
 
   if (modelCount) {
     return (
-      <Modal
-        className="remove-credential-dialog"
-        title={
-          <>
-            {Label.IN_USE_TITLE} <b>{credentialName}</b>
-          </>
-        }
-        close={closePortal}
-        buttonRow={<Button onClick={closePortal}>{Label.CLOSE}</Button>}
-      >
-        <p>
-          {modelCount === 1
-            ? "1 model currently uses this credential. Delete that model before removing it."
-            : `${modelCount} models currently use this credential. Delete those models before removing it.`}
-        </p>
-      </Modal>
+      <RemoveCredentialWithModelsDialog
+        credentialTag={credentialTag}
+        credentialName={credentialName}
+        modelCount={modelCount}
+        closePortal={closePortal}
+      />
     );
   }
 
