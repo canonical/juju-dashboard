@@ -37,6 +37,7 @@ import type {
   AddModel,
   AddCredentialEntry,
   BlockEntry,
+  ChangeModelCredentialEntry,
   RemoveCredentialEntry,
   ModelDestructionParams,
   ModelSelectionParams,
@@ -180,6 +181,7 @@ const slice = createSlice({
     },
     blockState: {},
     removeCredential: {},
+    changeModelCredential: {},
     addCredentialState: {},
   } as JujuState,
   reducers: {
@@ -303,6 +305,7 @@ const slice = createSlice({
       };
       state.blockState = {};
       state.removeCredential = {};
+      state.changeModelCredential = {};
       state.addCredentialState = {};
     },
     setModelCanConfigure: (
@@ -1088,6 +1091,68 @@ const slice = createSlice({
       action: PayloadAction<{ credentialTag: string } & WsControllerURLParam>,
     ) => {
       delete state.removeCredential[action.payload.credentialTag];
+    },
+    setChangeModelCredentialRunning: (
+      state,
+      action: PayloadAction<
+        {
+          credentialTag: string;
+          running: boolean;
+        } & WsControllerURLParam
+      >,
+    ) => {
+      if (!state.changeModelCredential[action.payload.credentialTag]) {
+        state.changeModelCredential[action.payload.credentialTag] = {
+          running: false,
+          status: null,
+          outcome: null,
+        };
+      }
+      const entry = state.changeModelCredential[action.payload.credentialTag];
+      entry.running = action.payload.running;
+      if (action.payload.running) {
+        // A retry must not show the previous run's failed models.
+        entry.status = null;
+        entry.outcome = null;
+      }
+    },
+    setChangeModelCredentialStatus: (
+      state,
+      action: PayloadAction<
+        {
+          credentialTag: string;
+          status: ChangeModelCredentialEntry["status"];
+        } & WsControllerURLParam
+      >,
+    ) => {
+      if (!state.changeModelCredential[action.payload.credentialTag]) {
+        state.changeModelCredential[action.payload.credentialTag] = {
+          running: false,
+          status: null,
+          outcome: null,
+        };
+      }
+      state.changeModelCredential[action.payload.credentialTag].status =
+        action.payload.status;
+    },
+    setChangeModelCredentialOutcome: (
+      state,
+      action: PayloadAction<
+        {
+          credentialTag: string;
+          outcome: ChangeModelCredentialEntry["outcome"];
+        } & WsControllerURLParam
+      >,
+    ) => {
+      if (!state.changeModelCredential[action.payload.credentialTag]) {
+        state.changeModelCredential[action.payload.credentialTag] = {
+          running: false,
+          status: null,
+          outcome: null,
+        };
+      }
+      state.changeModelCredential[action.payload.credentialTag].outcome =
+        action.payload.outcome;
     },
     setAddCredentialRunning: (
       state,
