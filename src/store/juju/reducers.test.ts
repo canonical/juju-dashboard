@@ -342,6 +342,21 @@ describe("reducers", () => {
     ).toStrictEqual({});
   });
 
+  it("clearModelData resets the remove credential with models state", () => {
+    const state = jujuStateFactory.build({
+      removeCredentialWithModels: {
+        "cloudcred-aws_admin_default": {
+          status: "destroying",
+          models: [{ modelUUID: "abc123", modelName: "model1" }],
+          failedModels: {},
+        },
+      },
+    });
+    expect(
+      reducer(state, actions.clearModelData()).removeCredentialWithModels,
+    ).toStrictEqual({});
+  });
+
   it("destroyModels", () => {
     const state = jujuStateFactory.build();
     const destroyModelParams = [
@@ -2636,6 +2651,173 @@ describe("reducers", () => {
           outcome: { error: { message: "Something", source: "Something" } },
         },
       });
+    });
+  });
+
+  describe("removeCredentialWithModels", () => {
+    const credentialTag = "cloudcred-aws_eggman@external_my-cred";
+    const wsControllerURL = "wss://example.com/api";
+    const models = [{ modelUUID: "abc123", modelName: "model1" }];
+
+    describe("set fields", () => {
+      let state: JujuState;
+
+      beforeEach(() => {
+        state = jujuStateFactory.build({
+          removeCredentialWithModels: {
+            [credentialTag]: {
+              status: "destroying",
+              models,
+              failedModels: {},
+            },
+          },
+        });
+      });
+
+      it("updates status", () => {
+        const result = reducer(
+          state,
+          actions.setRemoveCredentialWithModelsStatus({
+            credentialTag,
+            status: "timedOut",
+            wsControllerURL,
+          }),
+        );
+
+        expect(result.removeCredentialWithModels).toStrictEqual({
+          [credentialTag]: {
+            status: "timedOut",
+            models,
+            failedModels: {},
+          },
+        });
+      });
+
+      it("updates failed models", () => {
+        const result = reducer(
+          state,
+          actions.setRemoveCredentialWithModelsStatus({
+            credentialTag,
+            status: "failed",
+            failedModels: { abc123: "Something" },
+            wsControllerURL,
+          }),
+        );
+
+        expect(result.removeCredentialWithModels).toStrictEqual({
+          [credentialTag]: {
+            status: "failed",
+            models,
+            failedModels: { abc123: "Something" },
+          },
+        });
+      });
+    });
+
+    it("adds new entry if not existing", () => {
+      const state = jujuStateFactory.build();
+
+      const result = reducer(
+        state,
+        actions.removeCredentialWithModelsStart({
+          credentialTag,
+          credentialName: "my-cred",
+          cloudTags: [],
+          models,
+          wsControllerURL,
+        }),
+      );
+
+      expect(result.removeCredentialWithModels).toStrictEqual({
+        [credentialTag]: {
+          status: "destroying",
+          models,
+          failedModels: {},
+        },
+      });
+    });
+
+    it("replaces a previous entry when a new run starts", () => {
+      const state = jujuStateFactory.build({
+        removeCredentialWithModels: {
+          [credentialTag]: {
+            status: "failed",
+            models,
+            failedModels: { abc123: "Something" },
+          },
+        },
+      });
+
+      const result = reducer(
+        state,
+        actions.removeCredentialWithModelsStart({
+          credentialTag,
+          credentialName: "my-cred",
+          cloudTags: [],
+          models,
+          wsControllerURL,
+        }),
+      );
+
+      expect(result.removeCredentialWithModels).toStrictEqual({
+        [credentialTag]: {
+          status: "destroying",
+          models,
+          failedModels: {},
+        },
+      });
+    });
+
+    it("clearRemoveCredentialWithModels only removes the matching entry", () => {
+      const other = {
+        status: "destroying" as const,
+        models: [{ modelUUID: "def456", modelName: "model2" }],
+        failedModels: {},
+      };
+      const state = jujuStateFactory.build({
+        removeCredentialWithModels: {
+          [credentialTag]: {
+            status: "removing",
+            models,
+            failedModels: {},
+          },
+          "cloudcred-aws_admin_other": other,
+        },
+      });
+
+      expect(
+        reducer(
+          state,
+          actions.clearRemoveCredentialWithModels({
+            credentialTag,
+            wsControllerURL,
+          }),
+        ).removeCredentialWithModels,
+      ).toStrictEqual({ "cloudcred-aws_admin_other": other });
+    });
+
+    it("does not set a status for a credential with no entry", () => {
+      const state = jujuStateFactory.build({
+        removeCredentialWithModels: {
+          "cloudcred-aws_eggman@external_other-cred": {
+            status: "destroying",
+            models,
+            failedModels: {},
+          },
+        },
+      });
+      const result = reducer(
+        state,
+        actions.setRemoveCredentialWithModelsStatus({
+          credentialTag,
+          status: "failed",
+          wsControllerURL,
+        }),
+      );
+
+      expect(result.removeCredentialWithModels).toStrictEqual(
+        state.removeCredentialWithModels,
+      );
     });
   });
 
