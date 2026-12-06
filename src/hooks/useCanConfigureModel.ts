@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import type { EntityDetailsRoute } from "components/Routes";
 import useModelStatus from "hooks/useModelStatus";
 import { useCheckPermissions } from "juju/api-hooks";
+import type { PermittedResult } from "juju/api-hooks/permissions";
 import { JIMMRelation } from "juju/jimm/JIMMV4";
 import { getIsJuju, getControllerUserTag } from "store/general/selectors";
 import { getActiveUser, getModelUUIDFromList } from "store/juju/selectors";
@@ -12,23 +13,27 @@ import { useAppSelector } from "store/store";
 const useCheckJujuPermissions = (
   modelUUID?: null | string,
   enabled: boolean = false,
-): boolean => {
+): PermittedResult => {
   const activeUser = useAppSelector((state) => getActiveUser(state, modelUUID));
   const modelStatusData = useModelStatus(modelUUID);
-  return (
-    enabled &&
-    !!activeUser &&
-    canAdministerModel(activeUser, modelStatusData?.info?.users)
-  );
+  return {
+    permitted:
+      enabled &&
+      !!activeUser &&
+      canAdministerModel(activeUser, modelStatusData?.info?.users),
+    // This check reads data the model poller fetches, so it never has a request of its own in progress.
+    loading: false,
+    loaded: !!activeUser && !!modelStatusData?.info,
+  };
 };
 
 const useCheckJIMMPermissions = (
   modelUUID?: null | string,
   enabled: boolean = false,
   cleanup: boolean = false,
-): boolean => {
+): PermittedResult => {
   const controllerUser = useAppSelector(getControllerUserTag);
-  const { permitted } = useCheckPermissions(
+  return useCheckPermissions(
     enabled && controllerUser && modelUUID
       ? {
           object: controllerUser,
@@ -38,13 +43,12 @@ const useCheckJIMMPermissions = (
       : null,
     cleanup,
   );
-  return permitted;
 };
 
 export const useCanConfigureModelWithUUID = (
   cleanup?: boolean,
   modelUUID: null | string = null,
-): boolean => {
+): PermittedResult => {
   const isJuju = useAppSelector(getIsJuju);
   const jujuPermissions = useCheckJujuPermissions(modelUUID, isJuju);
   const jimmPermissions = useCheckJIMMPermissions(modelUUID, !isJuju, cleanup);
@@ -62,7 +66,8 @@ const useCanConfigureModel = (
   const modelUUID = useAppSelector((state) =>
     getModelUUIDFromList(state, modelName, qualifier),
   );
-  return useCanConfigureModelWithUUID(cleanup, modelUUID);
+  const { permitted } = useCanConfigureModelWithUUID(cleanup, modelUUID);
+  return permitted;
 };
 
 export default useCanConfigureModel;

@@ -356,6 +356,31 @@ describe("useModelDestructionData", () => {
     );
   });
 
+  it("should return destroyBlockedReason as NO_ACCESS when canConfigure hasn't been stored", () => {
+    const state = rootStateFactory.build({
+      juju: jujuStateFactory.build({
+        models: {
+          abc123: modelListInfoFactory.build({
+            uuid: "abc123",
+          }),
+        },
+        modelData: {
+          abc123: modelDataFactory.build({
+            uuid: "abc123",
+            info: modelInfoFactory.build({ "is-controller": false }),
+          }),
+        },
+      }),
+    });
+
+    const { result } = renderHook(() => useModelDestructionData(["abc123"]), {
+      wrapper: generateContainer(state, "*", "/models"),
+    });
+    expect(result.current["abc123"].destroyBlockedReason).toBe(
+      DestroyBlockedReason.NO_ACCESS,
+    );
+  });
+
   it("should return destroyBlockedReason as CONNECTED_OFFERS when there are offers with active connections", () => {
     const state = rootStateFactory.build({
       juju: jujuStateFactory.build({
