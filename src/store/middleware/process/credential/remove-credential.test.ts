@@ -52,6 +52,25 @@ describe("runRemoveCredential", () => {
     });
   });
 
+  it("handles no results returned", async ({ expect }) => {
+    expect.assertions(3);
+    setCloudFacade(vi.fn().mockResolvedValue({}));
+    const progress = runRemoveCredential(credentialTag, connection);
+
+    await expect(progress.next()).resolves.toEqual({
+      done: false,
+      value: { status: "pending" },
+    });
+    await expect(progress.next()).resolves.toEqual({
+      done: false,
+      value: { status: "initiated" },
+    });
+    await expect(progress.next()).resolves.toEqual({
+      done: true,
+      value: undefined,
+    });
+  });
+
   it("throws an error when revokeCredentialsCheckModels rejects", async ({
     expect,
   }) => {

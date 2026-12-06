@@ -1,5 +1,9 @@
 import disableCommandProcess from "./block/disable-command";
-import { addCredentialProcess, removeCredentialProcess } from "./credential";
+import {
+  addCredentialProcess,
+  changeModelCredentialProcess,
+  removeCredentialProcess,
+} from "./credential";
 import createMiddleware from "./middleware";
 import { upgradeModelProcess, upgradeToProcess } from "./model-upgrade";
 import type { Process } from "./types";
@@ -12,6 +16,7 @@ export const upgradeTo = upgradeToProcess.actions;
 export const upgradeModel = upgradeModelProcess.actions;
 export const removeCredential = removeCredentialProcess.actions;
 export const addCredential = addCredentialProcess.actions;
+export const changeModelCredential = changeModelCredentialProcess.actions;
 
 // Construct the middleware with process handlers.
 export default createMiddleware([
@@ -20,4 +25,5 @@ export default createMiddleware([
   upgradeModelProcess as Process<unknown>,
   removeCredentialProcess as Process<unknown>,
   addCredentialProcess as Process<unknown>,
+  changeModelCredentialProcess as Process<unknown>,
 ]);

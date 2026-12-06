@@ -1563,6 +1563,16 @@ export const getRemoveCredential = createSelector(
     },
 );
 
+export const getChangeModelCredential = createSelector(
+  [slice, (_state, credentialTag: string): string => credentialTag],
+  (state, credentialTag) =>
+    state.changeModelCredential[credentialTag] ?? {
+      running: false,
+      status: null,
+      outcome: null,
+    },
+);
+
 export const getHighestSupportedVersion = createSelector(
   [getSupportedJujuVersions],
   (versions) =>
