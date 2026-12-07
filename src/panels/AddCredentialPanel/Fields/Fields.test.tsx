@@ -192,6 +192,69 @@ describe("AddCredentialPanel Fields", () => {
   });
 
   describe("auth types", () => {
+    it("links to the docs for the selected auth type", async () => {
+      renderComponent(
+        <Formik<FormFields> initialValues={initialValues} onSubmit={vi.fn()}>
+          <Fields />
+        </Formik>,
+        { state },
+      );
+
+      await userEvent.selectOptions(
+        screen.getByRole("combobox", { name: Label.CLOUD }),
+        "cloud-azure",
+      );
+      const link = screen.getByRole("link", {
+        name: "Azure service principal secret docs",
+      });
+      expect(link).toHaveAttribute(
+        "href",
+        "https://documentation.ubuntu.com/juju/latest/reference/cloud/list-of-supported-clouds/microsoft-azure/#azure-credential-service-principal-secret",
+      );
+
+      await userEvent.selectOptions(
+        screen.getByRole("combobox", { name: Label.AUTH_TYPE }),
+        "managed-identity",
+      );
+      expect(
+        screen.getByRole("link", { name: "Azure managed identity docs" }),
+      ).toHaveAttribute(
+        "href",
+        "https://documentation.ubuntu.com/juju/latest/reference/cloud/list-of-supported-clouds/microsoft-azure/#azure-credential-managed-identity",
+      );
+    });
+
+    it("doesn't link to the docs when no cloud is selected", () => {
+      renderComponent(
+        <Formik<FormFields> initialValues={initialValues} onSubmit={vi.fn()}>
+          <Fields />
+        </Formik>,
+        { state },
+      );
+
+      expect(
+        screen.queryByRole("link", { name: /docs/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("removes the docs link when the cloud changes to one without docs", async () => {
+      renderComponent(
+        <Formik<FormFields> initialValues={initialValues} onSubmit={vi.fn()}>
+          <Fields />
+        </Formik>,
+        { state },
+      );
+
+      const cloudSelect = screen.getByRole("combobox", { name: Label.CLOUD });
+      await userEvent.selectOptions(cloudSelect, "cloud-azure");
+      expect(screen.getByRole("link", { name: /docs/ })).toBeInTheDocument();
+
+      await userEvent.selectOptions(cloudSelect, "cloud-unknown");
+      expect(
+        screen.queryByRole("link", { name: /docs/ }),
+      ).not.toBeInTheDocument();
+    });
+
     it("selects the first auth type and renders its fields when a cloud is selected", async () => {
       renderComponent(
         <Formik<FormFields> initialValues={initialValues} onSubmit={vi.fn()}>

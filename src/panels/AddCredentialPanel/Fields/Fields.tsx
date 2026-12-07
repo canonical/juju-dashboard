@@ -15,6 +15,7 @@ import {
   toRegionOptions,
   toAuthTypeOptions,
   getAuthTypeFields,
+  getAuthTypeDocsLink,
 } from "./utils";
 
 const Fields = (): JSX.Element => {
@@ -32,6 +33,9 @@ const Fields = (): JSX.Element => {
   const authFields = cloudType
     ? getAuthTypeFields(cloudType, values.authType)
     : [];
+  const authTypeDocs = cloudType
+    ? getAuthTypeDocsLink(cloudType, values.authType)
+    : null;
 
   return (
     <>
@@ -88,6 +92,20 @@ const Fields = (): JSX.Element => {
           <FormikField
             component={Select}
             disabled={!values.cloud}
+            helpAfterLabel
+            helpClassName="u-no-margin--bottom u-sv1--top u-float-right"
+            help={
+              authTypeDocs ? (
+                <a
+                  className="p-link--external"
+                  href={authTypeDocs.url}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  {authTypeDocs.label}
+                </a>
+              ) : undefined
+            }
             label={Label.AUTH_TYPE}
             name={FieldName.AUTH_TYPE}
             onChange={(event) => {
