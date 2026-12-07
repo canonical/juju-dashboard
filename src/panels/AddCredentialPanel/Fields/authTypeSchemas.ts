@@ -37,7 +37,7 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // AWS  (provider type: "ec2")
   // ---------------------------------------------------------------------------
   ec2: {
-    displayName: "Amazon Web Services (EC2)",
+    docs: { page: "amazon-ec2", name: "AWS" },
     authTypes: {
       "access-key": [
         {
@@ -61,7 +61,7 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // Azure  (provider type: "azure")
   // ---------------------------------------------------------------------------
   azure: {
-    displayName: "Microsoft Azure",
+    docs: { page: "microsoft-azure", name: "Azure" },
     authTypes: {
       // Azure-specific auth-type (not a global Juju constant).
       // Equivalent to a service-principal with a client secret.
@@ -127,7 +127,7 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // Google Cloud (GCE)  (provider type: "gce")
   // ---------------------------------------------------------------------------
   gce: {
-    displayName: "Google Cloud (GCE)",
+    docs: { page: "google-gce", name: "GCE" },
     authTypes: {
       oauth2: [
         {
@@ -177,7 +177,7 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // OpenStack  (provider type: "openstack")
   // ---------------------------------------------------------------------------
   openstack: {
-    displayName: "OpenStack",
+    docs: { page: "openstack", name: "OpenStack" },
     authTypes: {
       userpass: [
         {
@@ -284,7 +284,7 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // MAAS  (provider type: "maas")
   // ---------------------------------------------------------------------------
   maas: {
-    displayName: "MAAS",
+    docs: { page: "maas", name: "MAAS" },
     authTypes: {
       oauth1: [
         {
@@ -302,7 +302,7 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // LXD  (provider type: "lxd")
   // ---------------------------------------------------------------------------
   lxd: {
-    displayName: "LXD",
+    docs: { page: "lxd", name: "LXD" },
     authTypes: {
       // TLS mutual-auth using pre-exchanged certificates.
       // Users paste PEM-encoded certificate/key content in textarea fields.
@@ -341,7 +341,12 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // Juju's caas/kubernetes/cloud schemas verbatim — do not normalize to kebab-case.
   // ---------------------------------------------------------------------------
   kubernetes: {
-    displayName: "Kubernetes",
+    docs: {
+      // There is no generic Kubernetes page. The auth types are the same on each Kubernetes cloud's page.
+      page: "microk8s",
+      name: "Kubernetes",
+      shared: true,
+    },
     authTypes: {
       userpass: [
         {
@@ -405,7 +410,7 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // Oracle Cloud Infrastructure  (provider type: "oci")
   // ---------------------------------------------------------------------------
   oci: {
-    displayName: "Oracle Cloud Infrastructure (OCI)",
+    docs: { page: "oracle-oci", name: "OCI" },
     authTypes: {
       httpsig: [
         {
@@ -449,7 +454,7 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // VMware vSphere  (provider type: "vsphere")
   // ---------------------------------------------------------------------------
   vsphere: {
-    displayName: "VMware vSphere",
+    docs: { page: "vmware-vsphere", name: "vSphere" },
     authTypes: {
       userpass: [
         {
@@ -480,7 +485,6 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
   // No credential attributes — Juju uses the "empty" auth-type.
   // ---------------------------------------------------------------------------
   unmanaged: {
-    displayName: "Unmanaged / Manual",
     authTypes: {
       empty: [],
     },
@@ -488,7 +492,6 @@ export const AUTH_TYPE_SCHEMAS: Record<string, AuthTypeSchema> = {
 
   // Manual cloud type for Juju 2.9/3.x compatibility
   manual: {
-    displayName: "Manual",
     authTypes: {
       empty: [],
     },
