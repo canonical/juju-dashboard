@@ -3,7 +3,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 
 import { JujuEnv } from "../../fixtures/setup";
-import { exec, execWithInput, generateRandomName } from "../../utils";
+import { exec, generateRandomName, juju } from "../../utils";
 import type { Action } from "../action";
 import type { User } from "../auth";
 import type { JujuCLI } from "../juju-cli";
@@ -13,8 +13,8 @@ import { CloudCredential } from "../objects";
  * Add a new credential to the controller for the provided owner.
  *
  * The credential is a copy of the provider's client credential (read using
- * `juju credentials --client` and re-keyed with `yq`), uploaded under a new
- * name so that it doesn't collide with any existing credentials.
+ * `juju credentials --client`), uploaded under a new name so that it doesn't
+ * collide with any existing credentials.
  */
 export class AddCredential implements Action<CloudCredential> {
   public credential: CloudCredential;
@@ -40,22 +40,13 @@ export class AddCredential implements Action<CloudCredential> {
     const dir = await mkdtemp(path.join(homedir(), "juju-credential-"));
     try {
       const file = path.join(dir, "credentials.yaml");
-      const { stdout: clientCredentials } = await exec(
-        "juju credentials --client --format yaml --show-secrets",
+      // Re-key the client credential under the new name.
+      const credential = await juju.getClientCredential(cloud);
+      await writeFile(
+        file,
+        JSON.stringify({ credentials: { [cloud]: { [name]: credential } } }),
+        { mode: 0o600 },
       );
-      // Extract the client credential and re-key it under the new name. Nothing is output if the
-      // client doesn't have a credential for this cloud.
-      const expression = `.client-credentials["${cloud}"]["${cloud}"] | select(. != null) | {"credentials": {"${cloud}": {"${name}": .}}}`;
-      const { stdout: credentialsYaml } = await execWithInput(
-        `yq '${expression}'`,
-        clientCredentials,
-      );
-      if (!credentialsYaml.trim()) {
-        throw new Error(
-          `couldn't find a client credential for the '${cloud}' cloud to copy`,
-        );
-      }
-      await writeFile(file, credentialsYaml, { mode: 0o600 });
       await exec(
         `juju add-credential '${cloud}' -c '${jujuCLI.controller}' -f '${file}'`,
       );
