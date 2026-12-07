@@ -40,7 +40,15 @@ export type AuthTypeField = {
   format?: "email" | "json" | "pem" | "uuid";
 };
 
+export type AuthTypeDocs = {
+  page: string;
+  // The cloud name to show in the link text.
+  name: string;
+  // Whether the page is shared by several clouds, so its anchors aren't prefixed with the cloud type.
+  shared?: boolean;
+};
+
 export type AuthTypeSchema = {
-  displayName: string;
   authTypes: Record<string, AuthTypeField[]>;
+  docs?: AuthTypeDocs;
 };
