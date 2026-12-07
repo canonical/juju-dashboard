@@ -70,6 +70,12 @@ export const externalURLs = {
     "https://documentation.ubuntu.com/juju/latest/reference/juju-web-cli/",
   cliHelpCommand: (command: string): string =>
     `https://documentation.ubuntu.com/juju/latest/reference/juju-cli/list-of-juju-cli-commands/${command.replace(/^\//, "")}`,
+  cloudAuthType: (
+    cloudPage: string,
+    authType: string,
+    anchorPrefix: string,
+  ): string =>
+    `https://documentation.ubuntu.com/juju/latest/reference/cloud/list-of-supported-clouds/${cloudPage}/#${anchorPrefix}${authType}`,
   configureModel:
     "https://documentation.ubuntu.com/juju/latest/howto/manage-models/#configure-a-model",
   constraintModel:
