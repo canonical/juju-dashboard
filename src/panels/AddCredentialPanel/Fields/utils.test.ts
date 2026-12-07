@@ -5,6 +5,7 @@ import {
   toRegionOptions,
   toAuthTypeOptions,
   getAuthTypeFields,
+  getAuthTypeDocsLink,
 } from "./utils";
 
 const EMPTY_OPTION = { label: "", value: "" };
@@ -133,5 +134,32 @@ describe("getAuthTypeFields", () => {
     expect(
       getAuthTypeFields("ec2", "access-key").map(({ name }) => name),
     ).toStrictEqual(["access-key", "secret-key"]);
+  });
+});
+
+describe("getAuthTypeDocsLink", () => {
+  it("returns the docs url and a label for the cloud type and auth type", () => {
+    expect(getAuthTypeDocsLink("ec2", "access-key")).toStrictEqual({
+      url: "https://documentation.ubuntu.com/juju/latest/reference/cloud/list-of-supported-clouds/amazon-ec2/#ec2-credential-access-key",
+      label: "AWS access key docs",
+    });
+    expect(
+      getAuthTypeDocsLink("azure", "service-principal-secret"),
+    ).toStrictEqual({
+      url: "https://documentation.ubuntu.com/juju/latest/reference/cloud/list-of-supported-clouds/microsoft-azure/#azure-credential-service-principal-secret",
+      label: "Azure service principal secret docs",
+    });
+    // The Kubernetes anchors aren't prefixed.
+    expect(getAuthTypeDocsLink("kubernetes", "oauth2")).toStrictEqual({
+      url: "https://documentation.ubuntu.com/juju/latest/reference/cloud/list-of-supported-clouds/microk8s/#oauth2",
+      label: "Kubernetes oauth2 docs",
+    });
+  });
+
+  it("returns null if there are no docs for the cloud type or auth type", () => {
+    expect(getAuthTypeDocsLink("unknown", "access-key")).toBeNull();
+    expect(getAuthTypeDocsLink("ec2", "unknown")).toBeNull();
+    // Unmanaged clouds have an auth type, but no docs for it.
+    expect(getAuthTypeDocsLink("unmanaged", "empty")).toBeNull();
   });
 });
