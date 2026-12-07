@@ -28,5 +28,11 @@ export async function getClientCredential(cloud: string): Promise<{
     `CLOUD='${cloud}' yq -o=json '.client-credentials[env(CLOUD)][env(CLOUD)]'`,
     clientCredentials,
   );
+  // yq outputs null if the client doesn't have a credential for this cloud.
+  if (stdout.trim() === "null") {
+    throw new Error(
+      `couldn't find a client credential for the '${cloud}' cloud`,
+    );
+  }
   return JSON.parse(stdout);
 }

@@ -106,9 +106,16 @@ test.describe("Add credential", () => {
       })
       .click();
     // The failure is shown inline and the panel stays open so that the form can be corrected.
-    await expect(page.locator(".p-notification--negative")).toBeVisible();
+    const panel = page.getByRole("dialog", {
+      name: AddCredentialPanelLabel.TITLE,
+    });
     await expect(
-      page.getByRole("button", {
+      panel.locator(".p-notification--negative", {
+        hasText: /is not a valid cloudcred tag/,
+      }),
+    ).toBeVisible();
+    await expect(
+      panel.getByRole("button", {
         name: AddCredentialPanelLabel.SUBMIT,
         exact: true,
       }),
