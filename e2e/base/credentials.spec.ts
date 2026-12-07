@@ -33,12 +33,12 @@ test.describe("Credentials", () => {
     await actions.rollback();
   });
 
-  test("List credentials", async ({ page, jujuCLI }) => {
+  test("List credentials", async ({ page }) => {
     await user1.dashboardLogin(page, urls.credentials.index);
     await expect(
       page
         .locator("tr", { hasText: user1Credential.name })
-        .and(page.locator("tr", { hasText: jujuCLI.provider })),
+        .and(page.locator("tr", { hasText: user1Credential.cloud })),
     ).toBeInViewport();
   });
 
