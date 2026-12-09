@@ -8,7 +8,7 @@ The Dashboard is released separately from Juju and JAAS. Use the documentation v
 
 Documentation version: **{{ dashboard_doc_version }}**.
 
-New to the Dashboard? Follow [Create a practice model](tutorial/practice-model.md) to create, inspect and remove a model in a test environment.
+Follow [Get started](tutorial/index.md) to set up a Dashboard, use it to configure and operate applications, and tear down the lab.
 
 If you install, upgrade or retire the Dashboard service, [Manage a Dashboard deployment](how-to/deploy-dashboard.md) covers the charm and the URL users visit.
 
@@ -25,7 +25,7 @@ Look up [Dashboard views and features](reference/dashboard-views.md), [Dashboard
 :hidden:
 :caption: Tutorial
 
-tutorial/practice-model
+tutorial/index
 ```
 
 ```{toctree}
