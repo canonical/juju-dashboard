@@ -2,7 +2,7 @@
 
 # Dashboard views and features
 
-The Dashboard shows information returned by the connected Juju controller or JIMM. What you can see or change depends on your account, the selected model and the connected backend. For a browser workflow, see [Use the Dashboard](#use-the-dashboard).
+The Dashboard shows information returned by the connected Juju controller or JIMM. What you can see or change depends on your account, the selected model and the connected backend. To work on models through the browser, see [Manage models](#manage-models-in-the-dashboard).
 
 (juju-dashboard-models-view)=
 
@@ -32,7 +32,7 @@ See the {ref}`Web CLI compatibility reference <juju-web-cli>` if the command pan
 
 ## Credentials view
 
-**Credentials** shows cloud credentials returned for the signed-in user, not credentials stored on a local Juju CLI client. See [Add or remove cloud credentials](#manage-cloud-credentials) for what the usage and removal UI can tell you.
+**Credentials** shows cloud credentials returned for the signed-in user, not credentials stored on a local Juju CLI client. See [Manage cloud credentials](../how-to/manage-cloud-credentials.md) to add a credential or check its use before removing it.
 
 (dashboard-model-configuration)=
 
