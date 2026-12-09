@@ -4,7 +4,7 @@ import {
   Switch,
   usePortal,
 } from "@canonical/react-components";
-import { type FC, useState } from "react";
+import { type FC, useRef, useState } from "react";
 
 import BulkDestroyModelDialog from "components/BulkDestroyModelDialog/BulkDestroyModelDialog";
 import DestroyModelDialog from "components/DestroyModelDialog";
@@ -38,6 +38,7 @@ const DestroyModelsPanel: FC = () => {
   const [, , handleRemovePanelQueryParams] = usePanelQueryParams<{
     panel: null | string;
   }>({ panel: null });
+  const panelRef = useRef<HTMLDivElement>(null);
   const {
     openPortal,
     closePortal,
@@ -113,6 +114,7 @@ const DestroyModelsPanel: FC = () => {
         </Portal>
       )}
       <Panel
+        ref={panelRef}
         onRemovePanelQueryParams={handleClose}
         checkCanClose={() => !showDestroyDialog}
         title={`Review ${selectedModels.length} ${modelWord}`}
@@ -184,6 +186,13 @@ const DestroyModelsPanel: FC = () => {
                       ? `model-${nextIndex}`
                       : "",
                   );
+                  // The reviewed section is now hidden, so move focus to the
+                  // next model's title, or this one's if it was the last.
+                  const titles =
+                    panelRef.current?.querySelectorAll<HTMLButtonElement>(
+                      '[role="tab"]',
+                    );
+                  (titles?.[nextIndex] ?? titles?.[index])?.focus();
                 }}
               />
             ),
