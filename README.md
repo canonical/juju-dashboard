@@ -16,65 +16,21 @@
 
 <br />
 
-Juju Dashboard displays your controllers and models, allowing you to see the
-status of your deployments, manage access, run actions and configure
-applications. The dashboard can be used with your local Juju environments and
-can also be found as a part of [JAAS](https://jaas.ai/).
+Juju Dashboard is a browser client for Juju and JAAS. It shows the models your
+account can access and lets you inspect workloads, configure applications and
+run charm actions.
 
 ## Deploy
 
-Juju Dashboard can be deployed in your controller model using either the [VM charm](https://charmhub.io/juju-dashboard)
-or [Kubernetes charm](https://charmhub.io/juju-dashboard-k8s) (pre Juju 3.0
-controllers included Juju Dashboard automatically).
-
-To deploy the dashboard, first switch to the controller model:
-
-```shell
-juju switch controller
-```
-
-Next deploy the charm. For VM deployments run:
-
-```shell
-juju deploy juju-dashboard dashboard
-```
-
-For Kubernetes deployments run:
-
-```shell
-juju deploy juju-dashboard-k8s dashboard
-```
-
-Then integrate the controller and the dashboard:
-
-```shell
-juju integrate dashboard controller
-```
-
-Finally, expose the dashboard:
-
-```shell
-juju expose dashboard
-```
-
-Now you can access the dashboard by running:
-
-```shell
-juju dashboard
-```
-
-This command will open a connection to the dashboard output the dashboard address and
-credentials.
-
-For further details see the docs on [managing the dashboard](https://juju.is/docs/olm/manage-the-juju-dashboard).
+Use the [Dashboard deployment guide](docs/how-to/deploy-dashboard.md) to choose
+the machine or Kubernetes charm, connect it to Juju or JAAS, and verify browser
+access.
 
 ## Docs
 
-Learn more about the Juju Dashboard in the [Juju
-docs](https://juju.is/docs/olm/the-juju-dashboard).
-
-If you're new to Juju you may also like to take a look at the [getting
-started](https://juju.is/docs/olm/get-started-with-juju) docs.
+See the [Dashboard manual](docs/index.md) for user tasks, charm configuration
+and compatibility. The manual follows Dashboard releases, independently of
+Juju and JAAS.
 
 If you think there's something that needs documenting or an issue with the
 current docs let us know either via the [community](#community) or [file an issue](#issues).

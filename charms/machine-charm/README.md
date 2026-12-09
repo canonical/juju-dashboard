@@ -1,22 +1,11 @@
-# Juju Dashboard Charm
+# Juju Dashboard machine charm
 
-The charm to deploy the dashboard for [Juju](https://juju.is) and [JAAS](https://jaas.ai)
+`juju-dashboard` deploys the Juju Dashboard browser application in a machine model.
 
-## Usage
-
-```bash
-juju switch controller
-juju deploy juju-dashboard dashboard
-juju relate dashboard controller
-juju expose dashboard
-juju dashboard
-```
-
-## Relations
-
-This charm provides an http interface called "dashboard".
-
-It requires the "juju-dashboard" interface on the Juju controller charm.
+See the [deployment guide](../../docs/how-to/deploy-dashboard.md) to connect
+the charm to a native Juju controller and provide a browser URL. The
+[charm reference](../../docs/reference/dashboard-charms.md) lists its configuration
+and relation endpoints.
 
 ## Contributing
 
