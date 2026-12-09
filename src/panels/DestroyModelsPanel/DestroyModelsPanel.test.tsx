@@ -336,4 +336,37 @@ describe("DestroyModelsPanel", () => {
     );
     expect(screen.getByTestId(BulkDestroyTestId.DIALOG)).toBeInTheDocument();
   });
+
+  describe("from the remove credential dialog", () => {
+    beforeEach(() => {
+      state.juju.modelsSelectedForDestruction[0].skipped = false;
+      state.juju.modelsSelectedForDestruction[0].destroyBlockedReason = null;
+    });
+
+    it("only allows reviewing and returns to the dialog with the review kept", async () => {
+      const { router, store } = renderComponent(<DestroyModelsPanel />, {
+        state,
+        url: "/?panel=destroy-models&credentialTag=cloudcred-aws_admin_default",
+      });
+      await userEvent.click(
+        screen.getByRole("button", { name: AccordionLabel.MARK_REVIEWED }),
+      );
+      expect(
+        screen.queryByRole("button", { name: Label.COMPLETE_REVIEW_DESTROY }),
+      ).not.toBeInTheDocument();
+      const completeReview = screen.getByRole("button", {
+        name: Label.COMPLETE_REVIEW,
+      });
+      expect(completeReview).toHaveAttribute("type", "button");
+      await userEvent.click(completeReview);
+      expect(router.state.location.search).toBe("");
+      // The dialog still needs the selection, so closing the panel keeps it.
+      expect(store.getState().juju.modelsSelectedForDestruction).toHaveLength(
+        2,
+      );
+      expect(
+        store.getState().juju.modelsSelectedForDestruction[0].reviewed,
+      ).toBe(true);
+    });
+  });
 });

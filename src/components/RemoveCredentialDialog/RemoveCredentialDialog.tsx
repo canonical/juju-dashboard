@@ -1,7 +1,5 @@
 import {
-  Button,
   ConfirmationModal,
-  Modal,
   Notification as ReactNotification,
 } from "@canonical/react-components";
 import type { JSX } from "react";
@@ -10,25 +8,28 @@ import { shallowEqual } from "react-redux";
 
 import { getWSControllerURL } from "store/general/selectors";
 import { actions as jujuActions } from "store/juju";
-import { getCloudTags, getRemoveCredential } from "store/juju/selectors";
+import {
+  getCloudTags,
+  getCredentialContentsState,
+  getRemoveCredential,
+} from "store/juju/selectors";
 import { removeCredential } from "store/middleware/process";
 import userCredentialsMiddleware from "store/middleware/source/user-credentials";
 import { useAppDispatch, useAppSelector } from "store/store";
 import { toastNotification } from "utils/toastNotification";
 
+import RemoveCredentialWithModelsDialog from "./RemoveCredentialWithModelsDialog";
 import { Label } from "./types";
 
 type Props = {
   credentialTag: string;
   credentialName: string;
-  modelCount?: number;
   closePortal: () => void;
 };
 
 export default function RemoveCredentialDialog({
   credentialTag,
   credentialName,
-  modelCount,
   closePortal,
 }: Props): JSX.Element {
   const dispatch = useAppDispatch();
@@ -37,6 +38,8 @@ export default function RemoveCredentialDialog({
   const { running, outcome } = useAppSelector((state) =>
     getRemoveCredential(state, credentialTag),
   );
+  const { contents } = useAppSelector(getCredentialContentsState);
+  const modelCount = contents[credentialTag]?.result?.models?.length;
   const succeeded = !!outcome && "result" in outcome;
 
   useEffect(() => {
@@ -71,28 +74,13 @@ export default function RemoveCredentialDialog({
     dispatch(removeCredential.run({ wsControllerURL, credentialTag }));
   };
 
-  if (modelCount) {
-    return (
-      <Modal
-        className="remove-credential-dialog"
-        title={
-          <>
-            {Label.IN_USE_TITLE} <b>{credentialName}</b>
-          </>
-        }
-        close={closePortal}
-        buttonRow={<Button onClick={closePortal}>{Label.CLOSE}</Button>}
-      >
-        <p>
-          {modelCount === 1
-            ? "1 model currently uses this credential. Delete that model before removing it."
-            : `${modelCount} models currently use this credential. Delete those models before removing it.`}
-        </p>
-      </Modal>
-    );
-  }
-
-  return (
+  return modelCount ? (
+    <RemoveCredentialWithModelsDialog
+      credentialTag={credentialTag}
+      credentialName={credentialName}
+      closePortal={closePortal}
+    />
+  ) : (
     <ConfirmationModal
       className="remove-credential-dialog"
       title={
