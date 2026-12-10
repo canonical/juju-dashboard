@@ -19,6 +19,7 @@ import type {
   ModelFeaturesState,
   ModelListInfo,
   ModelMigrationTargetsState,
+  ModelDestructionParams,
   ModelSelectionParams,
   ModelSecrets,
   ModelUpgrade,
@@ -75,6 +76,15 @@ export const modelSelectionParamsFactory = Factory.define<ModelSelectionParams>(
     destroyBlockedReason: null,
   }),
 );
+
+export const modelDestructionParamsFactory =
+  Factory.define<ModelDestructionParams>(() => ({
+    // spell-checker:disable-next-line
+    "model-tag": "model-84e872ff-9171-46be-829b-70f0ffake18d",
+    // spell-checker:disable-next-line
+    modelUUID: "84e872ff-9171-46be-829b-70f0ffake18d",
+    modelName: "test-model",
+  }));
 
 export const modelListInfoFactory = Factory.define<ModelListInfo>(() => ({
   name: "test-model",

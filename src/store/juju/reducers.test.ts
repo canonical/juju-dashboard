@@ -357,6 +357,7 @@ describe("reducers", () => {
     ).toStrictEqual({});
   });
 
+  // TODO: Remove the "destroyModels" test once "setDestroyModels" is used exclusively.
   it("destroyModels", () => {
     const state = jujuStateFactory.build();
     const destroyModelParams = [
@@ -371,6 +372,38 @@ describe("reducers", () => {
       reducer(
         state,
         actions.destroyModels({
+          models: destroyModelParams,
+          wsControllerURL: "wss://example.com",
+        }),
+      ),
+    ).toStrictEqual({
+      ...state,
+      destroyModel: {
+        abc123: {
+          modelName: "abc",
+          totalCount: 1,
+          errors: null,
+          loaded: false,
+          loading: false,
+        },
+      },
+    });
+  });
+
+  it("setDestroyModels", () => {
+    const state = jujuStateFactory.build();
+    const destroyModelParams = [
+      {
+        "model-tag": "model-abc123",
+        "destroy-storage": true,
+        modelUUID: "abc123",
+        modelName: "abc",
+      },
+    ];
+    expect(
+      reducer(
+        state,
+        actions.setDestroyModels({
           models: destroyModelParams,
           wsControllerURL: "wss://example.com",
         }),
