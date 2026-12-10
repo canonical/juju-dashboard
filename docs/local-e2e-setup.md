@@ -54,10 +54,10 @@ following steps to access the UI from your host's browser.
 
 Firstly, you will need to access the UI from `localhost` otherwise your browser
 will block the service workers. To do this, port forward from localhost to the
-multipass container:
+multipass container. Replace `<vm-ip>` with the VM's IP address from `multipass list`, removing the angle brackets:
 
-```bash
-ssh -L :8080:0.0.0.0:8080 ubuntu@<multipass.ip>
+```text
+ssh -L :8080:0.0.0.0:8080 ubuntu@<vm-ip>
 ```
 
 Now run Playwright, exposing it to the host:
@@ -85,9 +85,9 @@ Now you can view the Playwright UI at http://localhost:8080.
    ```bash
    snap restart candid
    ```
-5. Bootstrap your controller
-   ```bash
-   juju bootstrap localhost test --config identity-url=http://127.0.0.1:8081 --config allow-model-access=true --config identity-public-key=<public-key-from-step-2>
+5. Bootstrap your controller. Replace `<public-key>` with the `public-key` value from step 2, removing the angle brackets:
+   ```text
+   juju bootstrap localhost test --config identity-url=http://127.0.0.1:8081 --config allow-model-access=true --config 'identity-public-key=<public-key>'
    ```
 
 You should now be able to run these tests locally.

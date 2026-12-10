@@ -142,12 +142,13 @@ To use the dashboard with [Dotrun](https://github.com/canonical/dotrun) just rep
 Now you will need to get a copy of the dashboard. Go to the [dashboard
 repo](https://github.com/canonical/juju-dashboard), login and fork it.
 
-Now clone your fork:
+Clone your fork, replacing `<github-owner>` (including the brackets) with the GitHub username or organization that owns it:
 
-```shell
-git clone https://github.com/<your-username>/juju-dashboard.git
-cd juju-dashboard
+```text
+git clone https://github.com/<github-owner>/juju-dashboard.git
 ```
+
+Change into the `juju-dashboard` directory.
 
 Install the dependencies
 

@@ -108,8 +108,11 @@ Most scripts rely on `.local` names resolving from both the VM and the host, so 
 hostname
 hostname -f
 ping -c 1 $(hostname).local
+```
 
-# From the host.
+On the host, replace `<vm-name>` with the VM name from `multipass list`. Remove the angle brackets and keep the `.local` suffix:
+
+```text
 ping -c 1 <vm-name>.local
 ```
 
@@ -121,18 +124,16 @@ If the dashboard runs in a Multipass VM but is not reachable from the host, forw
 cat /run/motd.dynamic
 ```
 
-For JIMM OIDC setups the typical forwards are:
+For JIMM OIDC setups, replace every `<vm-address>` with the VM's `.local` hostname or its IP address from `multipass list`. Remove the angle brackets before running the command:
 
-```bash
-ssh -A -L :8082:<hostname>.local:8082 \
-    -L :443:<hostname>.local:443 \
-    -L :17070:<hostname>.local:17070 \
-    ubuntu@<hostname>.local
+```text
+ssh -A -L :8082:<vm-address>:8082 \
+    -L :443:<vm-address>:443 \
+    -L :17070:<vm-address>:17070 \
+    ubuntu@<vm-address>
 ```
 
-Alternatively, use the IP from `multipass list` instead of `<hostname>.local`.
-
-If the IP address was previously used by another container, the previous host may be recorded in `~/.ssh/known_hosts`. It can be removed by deleting the relevant lines, or running `ssh-keygen -R <hostname>`.
+If the IP address was previously used by another container, SSH may still have the old host key. To remove that entry, use `ssh-keygen -R <vm-address>` with the same hostname or IP address you passed to `ssh`, without the angle brackets.
 
 ## 8. Common failures
 

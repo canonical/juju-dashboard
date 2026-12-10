@@ -134,14 +134,14 @@ You must tell your browser to trust the controller's cert in order to get a work
 
 1. From the CLI, execute `juju switch controller && juju status`
 2. Note the ip address for the controller, and for the dashboard.
-3. Open Firefox, and visit https://<controller ip>:17070
+3. Open Firefox and visit `https://<controller-ip>:17070`, replacing `<controller-ip>` with the controller IP address.
 4. Click to the advanced part of the security prompt, and accept the risk.
 5. Firefox will display a "bad request" page. This is okay. You have successfully accepted the ssl cert!
 
 ### Visit the dashboard
 
 1. From the CLI, execute `juju dashboard`, and make note of the username and password. You don't need to leave the command running, as you are accessing the dashboard directly, rather than using the proxy server.
-2. In Firefox, visit https://<dashboard ip>.
+2. In Firefox, visit `https://<dashboard-ip>`, replacing `<dashboard-ip>` with the Dashboard IP address.
 3. Login with username and password you obtained in step 1.
 
 # Releasing
@@ -156,7 +156,12 @@ charmcraft upload juju-dashboard*.charm
 # If upload fails with "No keyring found to store or retrieve credentials from."
 # Run charmcraft login --export ~/secrets.auth
 # Followed by export CHARMCRAFT_AUTH=$(cat ~/secrets.auth)
-charmcraft release juju-dashboard --channel=... --revision=[output-from-upload]
+```
+
+To release the uploaded charm, replace `<channel>` with the target channel and `<charm-revision>` with the revision from `charmcraft upload`. Remove the angle brackets before running the command:
+
+```text
+charmcraft release juju-dashboard --channel=<channel> --revision=<charm-revision>
 ```
 
 ## K8s charm
@@ -167,7 +172,22 @@ charmcraft release juju-dashboard --channel=... --revision=[output-from-upload]
 charmcraft login
 # This will build the image and pack the charm. It also prints the Docker image ID.
 ./charms/k8s-charm/build.sh
-charmcraft upload-resource juju-dashboard-k8s dashboard-image --image=[image-id]
+```
+
+Replace `<image-id>` with the ID printed by the build. Remove the angle brackets before running the command:
+
+```text
+charmcraft upload-resource juju-dashboard-k8s dashboard-image --image=<image-id>
+```
+
+Note the resource revision from the upload, then upload the charm:
+
+```sh
 charmcraft upload juju-dashboard-k8s*.charm
-charmcraft release juju-dashboard-k8s --channel=... --revision=[output-from-upload] --resource=dashboard-image:[resource-revision-number]
+```
+
+To release the charm, replace `<channel>` with the target channel, `<charm-revision>` with the revision from `charmcraft upload`, and `<resource-revision>` with the revision from `charmcraft upload-resource`. Remove the angle brackets before running the command:
+
+```text
+charmcraft release juju-dashboard-k8s --channel=<channel> --revision=<charm-revision> --resource=dashboard-image:<resource-revision>
 ```
