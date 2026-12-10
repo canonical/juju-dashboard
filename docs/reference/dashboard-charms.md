@@ -2,7 +2,7 @@
 
 # Dashboard charms
 
-The Dashboard charms serve the same browser application in different deployment models. To connect a charm and make the Dashboard reachable, see [Manage a Dashboard deployment](#manage-the-juju-dashboard).
+The Dashboard charms serve the same browser application in different deployment models. To connect a charm and make the Dashboard reachable, see [Manage the Dashboard](#manage-the-juju-dashboard).
 
 ## Variants
 

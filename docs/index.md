@@ -10,7 +10,7 @@ Documentation version: **{{ dashboard_doc_version }}**.
 
 Follow [Get started](tutorial/index.md) to set up a Dashboard, use it to configure and operate applications, and tear down the lab.
 
-If you install, upgrade or retire the Dashboard service, [Manage a Dashboard deployment](how-to/deploy-dashboard.md) covers the charm and the URL users visit.
+If you install, upgrade or retire the Dashboard service, [Manage the Dashboard](how-to/deploy-dashboard.md) covers the charm and the URL users visit.
 
 If you already have a Dashboard URL, use the guide for the entity you want to work with:
 
@@ -32,7 +32,7 @@ tutorial/index
 :hidden:
 :caption: How-to guides
 
-Manage a Dashboard deployment <how-to/deploy-dashboard>
+Manage the Dashboard <how-to/deploy-dashboard>
 Manage models <how-to/manage-models>
 Manage applications <how-to/manage-applications>
 Manage cloud credentials <how-to/manage-cloud-credentials>

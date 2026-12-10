@@ -1,6 +1,6 @@
 (manage-the-juju-dashboard)=
 
-# How to manage a Dashboard deployment
+# Manage the Dashboard
 
 Use this guide if you run the Dashboard service: choose and deploy its charm, connect it to Juju or JAAS, and give users an HTTPS URL. To work on models or applications through a Dashboard someone already runs, [sign in to the Dashboard](#sign-in-to-the-dashboard).
 

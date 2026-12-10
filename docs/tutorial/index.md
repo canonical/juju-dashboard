@@ -2,37 +2,59 @@
 
 # Get started
 
-Juju Dashboard is a browser client for Juju. The controller deploys and runs your applications; the Dashboard lets you see what the controller is managing, change application settings, and run and track charm actions without switching back to the terminal for each operation.
+Juju Dashboard is a browser client for Juju. The controller manages your applications; the Dashboard lets you see what it manages, change application settings, and run and track charm actions from your browser.
 
-In this tutorial, you'll start from a fresh virtual machine, deploy the Dashboard, and use it to configure a database client, inspect its integration and run a charm action. At the end, you'll remove the workloads, controller and virtual machine.
+You'll set up a Juju controller in a disposable virtual machine and connect the Dashboard to it. Then you'll follow a database client through the Dashboard: find it in a model, configure it, see which database it connects to, and track a charm action on one of its units.
 
 You'll need:
 
 - An Ubuntu workstation with a browser, OpenSSH client and [Multipass](https://documentation.ubuntu.com/multipass/stable/how-to-guides/install-multipass/). The commands use Multipass 1.17.
 - An amd64 workstation with Internet access and enough resources for an Ubuntu 24.04 virtual machine with 4 CPUs, 8 GB RAM and 50 GB disk.
-- Familiarity with a terminal. You do not need an existing Juju controller, Kubernetes cluster or Dashboard.
+- Familiarity with a Bash terminal. You do not need an existing Juju controller, Kubernetes cluster or Dashboard.
 
-## Set up an isolated environment
+## Prepare a Juju lab
 
-Run `multipass list` on your workstation. If `dashboard-lab` already exists, choose another VM name and substitute it in the Multipass commands throughout the tutorial. The VM keeps Juju and its Kubernetes workloads off your workstation. You'll reach the Dashboard's HTTP endpoint from your workstation through a private SSH tunnel. Create a temporary key for that tunnel and launch the VM:
+### Launch a virtual machine
 
-```bash
-LAB_SSH_DIR=$(mktemp -d)
-ssh-keygen -q -t ed25519 -N '' -f "$LAB_SSH_DIR/key"
-printf '#cloud-config\nssh_authorized_keys:\n  - %s\n' "$(cat "$LAB_SSH_DIR/key.pub")" > "$LAB_SSH_DIR/cloud-init.yaml"
-multipass launch 24.04 --name dashboard-lab --cpus 4 --memory 8G \
-  --disk 50G --cloud-init "$LAB_SSH_DIR/cloud-init.yaml"
+Run the tutorial in an Ubuntu virtual machine (VM) so you can remove Juju and its workloads together when you're done.
+
+On your workstation, run `multipass list`. If `dashboard-lab` already exists, use a different VM name in the `multipass` commands throughout the tutorial. Keep `dashboard-lab` as the Juju controller name.
+
+Launch the VM:
+
+```{terminal}
+:copy:
+:prompt: workstation$
+multipass launch 24.04 --name dashboard-lab --cpus 4 --memory 8G --disk 50G
+
+Launched: dashboard-lab
+```
+
+Wait for Ubuntu to finish its initial setup:
+
+```{terminal}
+:copy:
+:prompt: workstation$
+multipass exec dashboard-lab -- cloud-init status --wait
+
+status: done
+```
+
+Then open a shell in the VM:
+
+```{terminal}
+:copy:
+:prompt: workstation$
 multipass shell dashboard-lab
 ```
 
-Keep this workstation terminal. After you exit the VM later, you'll use the same terminal for the browser connection and cleanup.
+The prompt starts with `ubuntu@` and shows your VM's name. Commands you type here run inside the VM.
 
-## Set up Juju on Kubernetes
+### Bootstrap a controller
 
-In the VM, wait for its setup to finish, bring up a single-node Kubernetes cluster and install the Juju client:
+In the VM, bring up a single-node Kubernetes cluster and install the Juju client:
 
 ```bash
-sudo cloud-init status --wait
 sudo snap install k8s --classic --channel=1.35-classic/stable
 sudo k8s bootstrap --timeout 5m
 sudo k8s status --wait-ready --timeout 5m
@@ -44,14 +66,26 @@ The Kubernetes status should report that the cluster is ready and local storage 
 ```bash
 sudo k8s kubectl config view --raw | juju add-k8s ck8s --client
 juju bootstrap ck8s dashboard-lab
-juju whoami
 ```
 
-Juju starts the controller in the `controller-dashboard-lab` Kubernetes namespace. Check that `juju whoami` reports the `admin` user on this controller. You used the terminal to set up the controller; next you'll give it a browser client.
+Juju starts the controller in the `controller-dashboard-lab` Kubernetes namespace. Check that the CLI is signed in to it as `admin`:
 
-## Deploy the Dashboard and sign in
+```{terminal}
+:copy:
+:user: ubuntu
+:host: dashboard-lab
+juju whoami
 
-In the VM, install the Dashboard charm in the controller model. The integration lets the Dashboard proxy requests from your browser to this controller:
+Controller:  dashboard-lab
+Model:       <no-current-model>
+User:        admin
+```
+
+## Connect the Dashboard to Juju
+
+### Deploy the Dashboard charm
+
+The Dashboard needs a connection to the controller to show its models and act on them. In the VM, deploy the Dashboard charm in the controller model and integrate it with the controller charm:
 
 ```bash
 juju deploy -m dashboard-lab:controller juju-dashboard-k8s dashboard \
@@ -68,26 +102,38 @@ sudo k8s kubectl -n controller-dashboard-lab get pod dashboard-0
 exit
 ```
 
-On your workstation, get the VM's IPv4 address and its SSH host key fingerprint:
+### Open the Dashboard in your browser
+
+Use an SSH tunnel to reach the Dashboard from your workstation browser without exposing its HTTP listener on the network. On your workstation, create a temporary key pair for the tunnel, then add the public key to the VM's `ubuntu` account. The private key stays on your workstation.
+
+```bash
+LAB_SSH_DIR=$(mktemp -d)
+ssh-keygen -q -t ed25519 -N '' -f "$LAB_SSH_DIR/key"
+multipass exec dashboard-lab -- tee -a /home/ubuntu/.ssh/authorized_keys \
+  < "$LAB_SSH_DIR/key.pub" >/dev/null
+```
+
+In the same terminal, get the VM's IPv4 address and its SSH host key fingerprint:
 
 ```bash
 multipass info dashboard-lab
 multipass exec dashboard-lab -- ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
-Run the following in the same workstation terminal where you created the temporary key. Enter the VM's IPv4 address when prompted. Check that SSH shows the VM's fingerprint before accepting it:
+Run `read -r -p 'VM IPv4 address: ' LAB_IP` in the same terminal and enter the VM's IPv4 address. Then start the tunnel. Check that SSH shows the VM's fingerprint before accepting it:
 
 ```bash
-read -r -p 'VM IPv4 address: ' LAB_IP
 ssh -i "$LAB_SSH_DIR/key" -o IdentitiesOnly=yes \
   -o UserKnownHostsFile="$LAB_SSH_DIR/known_hosts" -o HostKeyAlgorithms=ssh-ed25519 \
   -o ExitOnForwardFailure=yes -L 127.0.0.1:8080:127.0.0.1:8080 "ubuntu@$LAB_IP" \
   'sudo -n k8s kubectl -n controller-dashboard-lab port-forward --address 127.0.0.1 pod/dashboard-0 8080:8080'
 ```
 
-`kubectl port-forward` listens inside the VM. SSH connects the workstation's loopback port to the VM's loopback port and encrypts the connection between them. Leave this terminal running when it reports that forwarding is ready. Open `http://127.0.0.1:8080/` in your workstation browser and sign in as `admin` with the password you just set. The **Models** page should list the `controller` model. Open **Controllers** to see how the Dashboard reports the connected controller and its inventory.
+`kubectl port-forward` listens inside the VM. SSH connects the workstation's loopback port to the VM's loopback port and encrypts the connection between them. Once the terminal reports that forwarding is ready, leave it running. Open `http://127.0.0.1:8080/` in your workstation browser and sign in as `admin` with the password you just set.
 
-## Open a workload model
+The **Models** page should list the `controller` model. Open **Controllers** to see which controller the Dashboard is connected to. So far, that controller manages only its own model. Next you'll give it a workload you can explore.
+
+## Explore a workload model
 
 On your workstation, open a second terminal and run `multipass shell dashboard-lab`. In that VM shell, create a separate workload model and deploy MongoDB and Data Integrator:
 
@@ -99,9 +145,9 @@ juju deploy -m dashboard-lab:dashboard-demo data-integrator --channel=latest/sta
   --base=ubuntu@24.04
 ```
 
-In the browser, return to **Models** and open `dashboard-demo`. Its **Applications** tab shows both applications. Open `data-integrator` to see its unit. The model groups the workload; the unit view tells you what is happening to one running instance.
+In the browser, return to **Models** and open `dashboard-demo`. Its **Applications** tab shows both applications. Open `data-integrator` to see its units. An application groups the units Juju manages for that charm; a unit shows the state of one running instance.
 
-## Configure an application and check its integration
+## Change an application setting
 
 Data Integrator asks MongoDB for access to a named database. Set that name from the Dashboard before connecting the applications:
 
@@ -109,7 +155,9 @@ Data Integrator asks MongoDB for access to a named database. Set that name from 
 2. Set `database-name` to `dashboard-demo`. Select **Save and apply**, then **Yes, apply changes**.
 3. Reload the page and sign in again if prompted. Reopen **Configure** and check that `database-name` still shows `dashboard-demo`.
 
-In the VM shell, connect the two endpoints:
+## Inspect an integration
+
+The **Integrations** tab shows which applications provide and consume an interface. To see the connection between your two applications, first integrate them in the VM shell:
 
 ```bash
 juju integrate -m dashboard-lab:dashboard-demo mongodb-k8s:database data-integrator:mongodb
@@ -117,7 +165,9 @@ juju integrate -m dashboard-lab:dashboard-demo mongodb-k8s:database data-integra
 
 In the browser, open `dashboard-demo` and select **Integrations**. Check that the MongoDB and Data Integrator endpoints are connected. Return to **Applications** and wait for both rows to show **running**. While MongoDB starts, Data Integrator may still be blocked waiting for relation data. If the Dashboard still shows the old integration list or workload status, reload the page and sign in again if prompted.
 
-## Run a charm action and find its result
+## Track a charm action
+
+A charm action asks Juju to run an operation on a unit. The Dashboard lets you send the request and check whether it completed.
 
 1. Open `data-integrator` from the model's **Applications** tab. Select the checkbox for `data-integrator/0`, then select **Run action**.
 2. Choose `get-credentials`, select **Run action** again, then **Confirm**. This asks the charm for the credentials issued through the integration.
@@ -125,7 +175,7 @@ In the browser, open `dashboard-demo` and select **Integrations**. Check that th
 
 You used the Dashboard to move from controller inventory to a model, an application, a unit, and the result of a Juju operation. The task status in **Action Logs**, not the confirmation dialog, tells you whether the controller completed the request.
 
-## Tear everything down
+## Remove the lab
 
 If you stopped before deploying the workloads or only need to reclaim the VM, skip to removing the VM from your workstation. Deleting it also removes the cluster and workloads inside it.
 
@@ -146,7 +196,7 @@ sudo k8s kubectl get pv
 
 After controller removal, check that neither `dashboard-demo` nor `controller-dashboard-lab` appears in the namespace list and that there are no remaining lab persistent volumes.
 
-Close the browser tab and stop the forwarding session with `Ctrl+C` if it is still running. Exit your VM shell. In the first workstation terminal, remove **only** the lab VM and temporary connection files:
+Close the browser tab and stop the forwarding session with `Ctrl+C` if it is still running. Exit your VM shell. On your workstation, remove **only** the lab VM:
 
 On Multipass 1.18, replace `multipass delete --purge dashboard-lab` below with `multipass delete dashboard-lab` and confirm the permanent deletion when prompted.
 
@@ -154,11 +204,15 @@ On Multipass 1.18, replace `multipass delete --purge dashboard-lab` below with `
 multipass stop dashboard-lab
 multipass delete --purge dashboard-lab
 multipass list
-rm -f -- "${LAB_SSH_DIR:?}/key" "$LAB_SSH_DIR/key.pub" \
-  "$LAB_SSH_DIR/cloud-init.yaml" "$LAB_SSH_DIR/known_hosts"
+```
+
+Confirm that the lab VM is absent from `multipass list`. On other Multipass versions, check the [deletion command for your version](https://documentation.ubuntu.com/multipass/latest/reference/command-line-interface/delete/).
+
+If you created an SSH key for the tunnel, remove it and the saved host key from the workstation terminal where you created it:
+
+```bash
+rm -f -- "${LAB_SSH_DIR:?}/key" "$LAB_SSH_DIR/key.pub" "$LAB_SSH_DIR/known_hosts"
 rmdir -- "$LAB_SSH_DIR"
 ```
 
-Confirm that `dashboard-lab` is absent from `multipass list`. On other Multipass versions, check the [deletion command for your version](https://documentation.ubuntu.com/multipass/latest/reference/command-line-interface/delete/).
-
-For your own deployment, [manage a Dashboard deployment](#manage-the-juju-dashboard) describes how to give users an HTTPS URL rather than a lab tunnel.
+For a deployment other users can reach, [Manage the Dashboard](#manage-the-juju-dashboard) shows how to publish a trusted HTTPS URL.
