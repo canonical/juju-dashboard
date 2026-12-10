@@ -1,31 +1,11 @@
-# juju-dashboard
+# Juju Dashboard Kubernetes Charm
 
-## Description
+`juju-dashboard-k8s` deploys the Juju Dashboard browser application on Kubernetes.
 
-This is a charm built to deploy the Juju dashboard.
-
-It replaces previous methods of delivering the dashboard with a Juju
-native one.
-
-## Usage
-
-```bash
-juju switch controller
-juju deploy juju-dashboard-k8s dashboard
-juju relate dashboard controller
-juju expose dashboard
-juju dashboard
-```
-
-## Relations
-
-This charm provides an http interface called "dashboard".
-
-It requires the "juju-dashboard" interface on the Juju controller charm.
-
-## OCI Images
-
-This charm uses the JAAS team's build of the dashboard: canonicalwebteam/juju-dashboard:latest
+See the [deployment guide](../../docs/how-to/deploy-dashboard.md) to connect
+the charm to Juju or JAAS and provide a browser URL. The
+[charm reference](../../docs/reference/dashboard-charms.md) lists its OCI resource,
+configuration and relation endpoints.
 
 ## Contributing
 

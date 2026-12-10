@@ -108,8 +108,11 @@ Most scripts rely on `.local` names resolving from both the VM and the host, so 
 hostname
 hostname -f
 ping -c 1 $(hostname).local
+```
 
-# From the host.
+On the host, replace `<vm-name>` with the VM name from `multipass list`:
+
+```bash
 ping -c 1 <vm-name>.local
 ```
 
@@ -121,7 +124,7 @@ If the dashboard runs in a Multipass VM but is not reachable from the host, forw
 cat /run/motd.dynamic
 ```
 
-For JIMM OIDC setups the typical forwards are:
+For JIMM OIDC setups, the typical forwards are:
 
 ```bash
 ssh -A -L :8082:<hostname>.local:8082 \
@@ -130,9 +133,9 @@ ssh -A -L :8082:<hostname>.local:8082 \
     ubuntu@<hostname>.local
 ```
 
-Alternatively, use the IP from `multipass list` instead of `<hostname>.local`.
+You can use the IP address from `multipass list` in place of `<hostname>.local`.
 
-If the IP address was previously used by another container, the previous host may be recorded in `~/.ssh/known_hosts`. It can be removed by deleting the relevant lines, or running `ssh-keygen -R <hostname>`.
+If SSH remembers a previous VM at the same address, remove the old host key with `ssh-keygen -R`, using the same address you passed to `ssh`.
 
 ## 8. Common failures
 

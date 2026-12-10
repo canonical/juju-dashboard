@@ -9,6 +9,13 @@ If you haven't already read the [contribution guide](/CONTRIBUTING.md) then
 that is a good place to start as it will give you an overview of how to
 contribute and what kinds of contributions are welcome.
 
+The developer guides in `docs-developers/` cover:
+
+- [Building, testing and releasing the charms](docs-developers/building-charms.md)
+- [Debugging a cloud-init development environment](docs-developers/debugging-cloud-init.md)
+- [Running end-to-end tests locally](docs-developers/local-e2e-setup.md)
+- [Understanding sources and processes in the frontend](docs-developers/sources-and-processes.md)
+
 **In this document:**
 
 - [Developing Juju Dashboard](#developing-juju-dashboard)
@@ -144,10 +151,11 @@ repo](https://github.com/canonical/juju-dashboard), login and fork it.
 
 Now clone your fork:
 
-```shell
-git clone https://github.com/<your-username>/juju-dashboard.git
-cd juju-dashboard
+```text
+git clone https://github.com/<github-owner>/juju-dashboard.git
 ```
+
+Change into the `juju-dashboard` directory.
 
 Install the dependencies
 
@@ -269,7 +277,7 @@ should be used.
 
 The dashboard is unit tested and interaction tested using [Vitest](https://vitest.dev/) and [React
 Testing Library](https://testing-library.com/).
-The dashboard is end-to-end tested using [Playwright](https://playwright.dev/). Learn more about running the end-to-end tests locally [here](/docs/local-e2e-setup.md).
+The Dashboard is end-to-end tested using [Playwright](https://playwright.dev/). Follow the guide to [running end-to-end tests locally](docs-developers/local-e2e-setup.md).
 
 #### Test factories
 
@@ -451,9 +459,7 @@ The Docker image is used by the [Juju Dashboard Kubernetes
 charm](https://charmhub.io/juju-dashboard-k8s) and is uploaded as a
 [resource in
 Charmhub](https://charmhub.io/juju-dashboard-k8s/resources/dashboard-image).
-There is a full guide for building the Docker image and Kubernetes charm
-[here](/docs/building-charms.md#building-and-testing-the-k8s-charm)
-repo.
+The [charm build guide](docs-developers/building-charms.md#building-the-kubernetes-charm) covers building the Docker image and Kubernetes charm.
 
 The Dockerfile is also used by the PR demo service which builds a Docker image
 and deploys it to display a running version of a branch.

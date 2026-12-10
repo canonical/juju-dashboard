@@ -1,0 +1,26 @@
+/* Match the mark and label in the Juju documentation header. */
+#navigation .p-navigation__tagged-logo .p-navigation__logo-tag {
+  background: transparent;
+  height: 2.75rem;
+  left: 1.2rem;
+  padding: 0;
+  width: 1.74rem;
+}
+
+#navigation .p-navigation__tagged-logo .p-navigation__logo-icon {
+  height: 100%;
+  width: 100%;
+}
+
+#navigation .p-navigation__tagged-logo > .p-navigation__link {
+  padding-inline-start: 3.55rem;
+}
+
+#navigation .p-navigation__logo-title {
+  font-size: 1rem;
+}
+
+/* The tagged logo already links to the docs home. */
+#navigation .p-navigation__nav > .p-navigation__items > .p-navigation__item:first-child {
+  display: none;
+}

@@ -42,10 +42,25 @@ We have some [QA instructions](/RELEASING.md#qa-steps) to help you get started.
 
 ### Write docs
 
-The dashboard docs are hosted on
-[juju.is](https://juju.is/docs/olm/the-juju-dashboard). Each page has a link to
-improve the doc on the forum. We'd love any improvements, suggestions, comments
-or new guides.
+Edit the [Dashboard manual](docs/index.md) in this repository. From the repository
+root, run `make -C docs run` and open <http://127.0.0.1:8000/> to preview edits.
+Run `make -C docs html` to check the build before opening a PR. These commands
+need Python 3.12 or later with `venv`; they do not need a Dashboard app build.
+
+Use the local preview or a Read the Docs PR preview, when available, to see
+resolved cross-references and substitutions. GitHub renders the Markdown source
+without these Sphinx features.
+
+CI checks the HTML build. Run `make -C docs linkcheck` locally to check external
+links, and `make -C docs lint-md`, `make -C docs spelling`, or `make -C docs woke`
+for Markdown, spelling, or inclusive-language checks.
+
+The manual follows Dashboard releases, not Juju releases. Read the Docs builds
+from the Dashboard checkout. A build from a matching `v<version>` tag identifies
+that Dashboard version; branch builds and PR previews are development docs.
+
+The helper scripts in `docs/_dev/` come from Canonical Sphinx Stack. Submit fixes
+to the shared scripts upstream.
 
 ### Propose features
 
