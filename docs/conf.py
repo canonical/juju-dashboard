@@ -27,6 +27,8 @@ html_context = {
     "github_url": "https://github.com/canonical/juju-dashboard",
     "discourse": "https://discourse.charmhub.io/",
     "feedback": False,
+    # Ulwazi appends this to the product name in the footer.
+    "version": release if publish_release else "",
     "license": {
         "name": "GNU LGPL v3",
         "url": "https://github.com/canonical/juju-dashboard/blob/main/LICENSE.md",
