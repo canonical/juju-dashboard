@@ -22,7 +22,8 @@ version = release if publish_release else "development"
 html_title = f"{project} documentation ({version})"
 
 html_theme = "ulwazi"
-html_static_path = ["../src/static/images/logo/logo-mark.svg"]
+html_static_path = ["_static", "../src/static/images/logo/logo-mark.svg"]
+html_css_files = ["juju-header.css"]
 html_context = {
     "author": author,
     "github_url": "https://github.com/canonical/juju-dashboard",
