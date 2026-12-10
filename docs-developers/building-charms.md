@@ -158,7 +158,7 @@ charmcraft upload juju-dashboard*.charm
 # Followed by export CHARMCRAFT_AUTH=$(cat ~/secrets.auth)
 ```
 
-To release the uploaded charm, replace `<channel>` with the target channel and `<charm-revision>` with the revision from `charmcraft upload`. Remove the angle brackets before running the command:
+To release the uploaded charm, replace `<channel>` with the target channel and `<charm-revision>` with the revision from `charmcraft upload`:
 
 ```text
 charmcraft release juju-dashboard --channel=<channel> --revision=<charm-revision>
@@ -174,7 +174,7 @@ charmcraft login
 ./charms/k8s-charm/build.sh
 ```
 
-Replace `<image-id>` with the ID printed by the build. Remove the angle brackets before running the command:
+Replace `<image-id>` with the ID printed by the build:
 
 ```text
 charmcraft upload-resource juju-dashboard-k8s dashboard-image --image=<image-id>
@@ -186,7 +186,7 @@ Note the resource revision from the upload, then upload the charm:
 charmcraft upload juju-dashboard-k8s*.charm
 ```
 
-To release the charm, replace `<channel>` with the target channel, `<charm-revision>` with the revision from `charmcraft upload`, and `<resource-revision>` with the revision from `charmcraft upload-resource`. Remove the angle brackets before running the command:
+To release the charm, replace `<channel>` with the target channel, `<charm-revision>` with the revision from `charmcraft upload`, and `<resource-revision>` with the revision from `charmcraft upload-resource`:
 
 ```text
 charmcraft release juju-dashboard-k8s --channel=<channel> --revision=<charm-revision> --resource=dashboard-image:<resource-revision>

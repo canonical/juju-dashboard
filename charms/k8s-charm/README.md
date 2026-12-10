@@ -1,4 +1,4 @@
-# Juju Dashboard Kubernetes charm
+# Juju Dashboard Kubernetes Charm
 
 `juju-dashboard-k8s` deploys the Juju Dashboard browser application on Kubernetes.
 

@@ -1,4 +1,4 @@
-# Juju Dashboard machine charm
+# Juju Dashboard Machine Charm
 
 `juju-dashboard` deploys the Juju Dashboard browser application in a machine model.
 
