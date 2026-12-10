@@ -31,6 +31,16 @@ In **Models**, find the model by name and check its owner if several models shar
 
 From the model, you can [configure an application](#configuring-applications) or [manage its user secrets](#manage-secrets-in-the-dashboard).
 
+(run-a-model-command-in-the-browser)=
+
+## Run a model command in the browser
+
+This task requires [a controller that supports the Web CLI](#juju-web-cli). If your controller doesn't support it, use the standalone Juju CLI.
+
+1. Open a model from **Models**.
+2. At the bottom of the model page, enter `help` in the **enter command** field and press Enter. The prompt already shows `$ juju`; type the command without the `juju` prefix.
+3. Check that Juju's help appears in the output panel. Drag the top edge of the panel to resize it.
+
 (model-access-management)=
 
 ## Give a user access to a model
