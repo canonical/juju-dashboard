@@ -16,7 +16,7 @@ You'll need:
 
 ### Launch a virtual machine
 
-Run the tutorial in an Ubuntu virtual machine (VM) so you can remove Juju and its workloads together when you're done. First, [install Multipass](https://documentation.ubuntu.com/multipass/stable/how-to-guides/install-multipass/).
+Run the tutorial in an Ubuntu virtual machine (VM) so you can remove Juju and its workloads together when you're done. First, {external+multipass:ref}`install Multipass <how-to-guides-install-multipass>`.
 
 On your workstation, check for existing VMs:
 
@@ -60,7 +60,7 @@ The prompt starts with `ubuntu@` and shows your VM's name. Commands you type her
 
 ### Bootstrap a controller
 
-In the VM, use [Canonical Kubernetes](https://documentation.ubuntu.com/canonical-kubernetes/) to set up a single-node cluster, then install Juju. Use the channels shown in this lab: Dashboard 0.15 works with Juju 3.6, but could not list models in testing with the Juju 4.1 beta.
+In the VM, use {external+k8s:doc}`Canonical Kubernetes <index>` to set up a single-node cluster, then install Juju. Use the channels shown in this lab: Dashboard 0.15 works with Juju 3.6, but could not list models in testing with the Juju 4.1 beta.
 
 ```{terminal}
 :copy:
@@ -378,7 +378,7 @@ On Multipass 1.18, run this instead and confirm permanent deletion when prompted
 multipass delete dashboard-lab
 ```
 
-For other versions, check the [Multipass deletion command](https://documentation.ubuntu.com/multipass/latest/reference/command-line-interface/delete/). Confirm that the lab VM is absent:
+For other versions, check the {external+multipass:ref}`Multipass deletion command <reference-command-line-interface-delete>`. Confirm that the lab VM is absent:
 
 ```{terminal}
 :copy:

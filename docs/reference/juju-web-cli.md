@@ -10,4 +10,4 @@ The panel can appear as soon as the Dashboard has model and controller connectio
 
 Native Juju 3.6 provides the model `/commands` endpoint. If the deployment allows WebSocket connections to that endpoint, signed-in users can [run supported model commands from the Dashboard](#run-a-model-command-in-the-browser) according to their access.
 
-The native Juju 4.1 controller does not provide that endpoint. Model commands on that release use the [standalone Juju CLI](https://canonical.com/juju/docs/juju-cli/4.1/reference/juju-cli/). [Charm actions in the Dashboard](#run-a-charm-action) do not use the Web CLI.
+The native Juju 4.1 controller does not provide that endpoint. Model commands on that release use the {external+juju:ref}`standalone Juju CLI <juju-cli>`. [Charm actions in the Dashboard](#run-a-charm-action) do not use the Web CLI.

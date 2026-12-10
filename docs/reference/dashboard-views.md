@@ -55,6 +55,6 @@ These controls are conditional, not a feature list for all Dashboard deployments
 | Control | When it is available |
 | --- | --- |
 | **Advanced search** | In JAAS when JIMM advertises support for cross-model search. |
-| **Audit logs** | In JAAS when the JIMM feature and account access allow it. The model selector is not evidence that you can view the events. See [JAAS audit logs](https://canonical.com/juju/docs/jaas/latest/reference/audit-logs/). |
+| **Audit logs** | In JAAS when the JIMM feature and account access allow it. The model selector is not evidence that you can view the events. See {external+jaas:ref}`JAAS audit logs <audit-logs>`. |
 | **Permissions** | The Dashboard feature must be enabled, and JIMM must advertise support and grant the required admin access. It is separate from direct Juju's **Manage access**. |
 | **Upgrade** in the model actions menu | For JIMM admins when the Dashboard has model upgrade data. This upgrades a model; it does not [refresh the Dashboard charm](#upgrade-the-juju-dashboard). |

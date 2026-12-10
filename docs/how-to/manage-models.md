@@ -45,7 +45,7 @@ This task requires [a controller that supports the Web CLI](#juju-web-cli). If y
 
 ## Give a user access to a model
 
-In direct Juju, open the model's actions menu and select **Manage access**. In the sharing panel, enter an existing controller username and select the intended [Juju model access level](https://canonical.com/juju/docs/juju-cli/4.1/reference/user/). Select **Add user** and check the access list.
+In direct Juju, open the model's actions menu and select **Manage access**. In the sharing panel, enter an existing controller username and select the intended {external+juju:ref}`Juju model access level <valid-access-levels-for-models>`. Select **Add user** and check the access list.
 
 In JAAS, use your deployment's [permissions workflow](#dashboard-jaas-features).
 

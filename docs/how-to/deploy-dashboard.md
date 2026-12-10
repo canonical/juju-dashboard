@@ -14,7 +14,7 @@ Install the Dashboard with the charm for your controller, connect it to Juju or 
 
 - **Machine controller model:** use [`juju-dashboard`](https://charmhub.io/juju-dashboard). It runs the Dashboard on a machine.
 - **Kubernetes controller model:** use [`juju-dashboard-k8s`](https://charmhub.io/juju-dashboard-k8s). It runs the Dashboard as a Kubernetes workload.
-- **JAAS:** use the Kubernetes charm and follow [how to integrate the Dashboard with JAAS](https://canonical.com/juju/docs/jaas/latest/howto/manage-your-jaas-deployment/#integrate-jaas-with-the-juju-dashboard) to connect to JIMM and configure OIDC. Do not substitute the native controller steps below.
+- **JAAS:** use the Kubernetes charm and follow {external+jaas:ref}`how to integrate the Dashboard with JAAS <integrate-jaas-with-the-juju-dashboard>` to connect to JIMM and configure OIDC. Do not substitute the native controller steps below.
 
 Before deploying, select a published track and channel on the chosen charm's Charmhub page. Confirm that it has a revision for your model's base and architecture. The [charm reference](#dashboard-charms) describes what this Dashboard source declares; it is not a list of supported revisions on Charmhub.
 
@@ -46,11 +46,11 @@ Check that the status output lists a relation between `dashboard:controller` and
 
 On native Juju 4.1, the `juju dashboard` command cannot obtain the URL from the controller. Use the deployed HTTPS URL directly; the controller relation supplies the API endpoint to the Dashboard independently of that command.
 
-On native Juju 3.6, the [`juju dashboard` command](https://canonical.com/juju/docs/juju-cli/3.6/reference/juju-cli/list-of-juju-cli-commands/dashboard/) can open a local tunnel when the controller returns connection details for the integrated Dashboard. Run it on the workstation where you use the browser.
+On native Juju 3.6, the {external+juju36:ref}`juju dashboard command <command-juju-dashboard>` can open a local tunnel when the controller returns connection details for the integrated Dashboard. Run it on the workstation where you use the browser.
 
 Use an HTTPS ingress or reverse proxy for the Dashboard. Restrict it to the network and users you intend to serve, and use a certificate their browsers trust. Follow the provider's instructions to route traffic, including WebSocket upgrades for direct Juju, to the HTTP listener described in the [charm reference](#dashboard-charms). Do not use the charm's raw HTTP port as the sign-in URL.
 
-For direct Juju, the charm proxies the controller API on the Dashboard origin; the browser does not need a separate route to the controller API. For JAAS, the browser connects to the JIMM URL. In JIMM, include the Dashboard origin in `cors-allowed-origins` (scheme, host and any non-default port, but no path). Set `juju-dashboard-location` to the full post-login HTTPS URL, including any path prefix. See [how to integrate the Dashboard with JAAS](https://canonical.com/juju/docs/jaas/latest/howto/manage-your-jaas-deployment/#integrate-jaas-with-the-juju-dashboard) for the JIMM settings.
+For direct Juju, the charm proxies the controller API on the Dashboard origin; the browser does not need a separate route to the controller API. For JAAS, the browser connects to the JIMM URL. In JIMM, include the Dashboard origin in `cors-allowed-origins` (scheme, host and any non-default port, but no path). Set `juju-dashboard-location` to the full post-login HTTPS URL, including any path prefix. See {external+jaas:ref}`how to integrate the Dashboard with JAAS <integrate-jaas-with-the-juju-dashboard>` for the JIMM settings.
 
 (verify-dashboard-deployment)=
 
@@ -69,7 +69,7 @@ Open the deployed HTTPS URL from a user's network, [sign in](#sign-in-to-the-das
 
 ## Configure the Dashboard
 
-In the model that hosts the Dashboard, use [`juju config`](https://canonical.com/juju/docs/juju-cli/4.1/reference/juju-cli/list-of-juju-cli-commands/config/) on the Dashboard application to change a [supported charm setting](#dashboard-charms). For example, to disable browser analytics on an application named `dashboard` in a model named `controller`:
+In the model that hosts the Dashboard, use {external+juju:ref}`command-juju-config` on the Dashboard application to change a [supported charm setting](#dashboard-charms). For example, to disable browser analytics on an application named `dashboard` in a model named `controller`:
 
 ```bash
 juju config -m controller dashboard analytics-enabled=false
@@ -82,7 +82,7 @@ Check that the second command reports `false`, then [verify the deployed URL](#v
 
 ## Upgrade the Dashboard
 
-Identify the Dashboard application, its charm revision and its channel in `juju status` for the deployment model. Check the target channel on Charmhub and the [Dashboard release notes](https://github.com/canonical/juju-dashboard/releases) before changing track or risk. Upgrade the existing application using [`juju refresh`](https://canonical.com/juju/docs/juju-cli/4.1/reference/juju-cli/list-of-juju-cli-commands/refresh/). This refreshes the Dashboard charm, not Juju, JIMM or a workload model.
+Identify the Dashboard application, its charm revision and its channel in `juju status` for the deployment model. Check the target channel on Charmhub and the [Dashboard release notes](https://github.com/canonical/juju-dashboard/releases) before changing track or risk. Upgrade the existing application using {external+juju:ref}`command-juju-refresh`. This refreshes the Dashboard charm, not Juju, JIMM or a workload model.
 
 Check the new revision and unit status, then use the same browser URL to sign in and open a known model. Check that the [manual version](#juju-dashboard) matches the upgraded Dashboard.
 
@@ -90,7 +90,7 @@ Check the new revision and unit status, then use the same browser URL to sign in
 
 To retire a Dashboard instance, tell its users which URL to switch to or that browser access will end. Remove the ingress or reverse proxy route for that instance. For JAAS, also remove or replace that instance's Dashboard URL in JIMM's browser settings, preserving origins used by other clients.
 
-Use [`juju remove-application`](https://canonical.com/juju/docs/juju-cli/4.1/reference/juju-cli/list-of-juju-cli-commands/remove-application/) on the **Dashboard application** in its deployment model. For example, if the application is named `dashboard` and is in model `controller`:
+Use {external+juju:ref}`command-juju-remove-application` on the **Dashboard application** in its deployment model. For example, if the application is named `dashboard` and the model is named `controller`:
 
 ```bash
 juju remove-application -m controller dashboard

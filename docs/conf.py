@@ -29,7 +29,8 @@ html_context = {
     "github_url": "https://github.com/canonical/juju-dashboard",
     "discourse": "https://discourse.charmhub.io/",
     "product_tag": "_static/logo-mark.svg",
-    "feedback": False,
+    "feedback": True,
+    "default_source_extension": ".md",
     # Ulwazi appends this to the product name in the footer.
     "version": release if publish_release else "",
     "license": {
@@ -65,6 +66,14 @@ extensions = [
 ]
 if html_baseurl:
     extensions.append("sphinx_sitemap")
+
+intersphinx_mapping = {
+    "juju": ("https://canonical.com/juju/docs/juju-cli/4.1/", None),
+    "juju36": ("https://canonical.com/juju/docs/juju-cli/3.6/", None),
+    "jaas": ("https://canonical.com/juju/docs/jaas/latest/", None),
+    "multipass": ("https://canonical.com/multipass/docs/latest/", None),
+    "k8s": ("https://documentation.ubuntu.com/canonical-kubernetes/latest/", None),
+}
 
 exclude_patterns = [
     ".venv*",
