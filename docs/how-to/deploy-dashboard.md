@@ -42,6 +42,8 @@ Check that the `dashboard:controller` and `controller:dashboard` endpoints are i
 
 On native Juju 4.1, the `juju dashboard` command cannot obtain the URL from the controller. Use the deployed HTTPS URL directly; the controller charm integration is the separate path that supplies the API endpoint.
 
+On native Juju 3.6, the [`juju dashboard` command](https://canonical.com/juju/docs/juju-cli/3.6/reference/juju-cli/list-of-juju-cli-commands/dashboard/) can open a local tunnel when the controller returns connection details for the integrated Dashboard. Run it on the workstation where you use the browser.
+
 Use an HTTPS ingress or reverse proxy for the Dashboard. Restrict it to the network and users you intend to serve, and use a certificate their browsers trust. Follow the provider's instructions to route traffic, including WebSocket upgrades for direct Juju, to the HTTP listener described in the [charm reference](#dashboard-charms). Do not use the charm's raw HTTP port as the sign-in URL.
 
 For direct Juju, the charm proxies the controller API on the Dashboard origin; the browser does not need a separate route to the controller API. For JAAS, the browser connects to the JIMM URL. In JIMM, include the Dashboard origin in `cors-allowed-origins` (scheme, host and any non-default port, but no path). Set `juju-dashboard-location` to the full post-login HTTPS URL, including any path prefix. See the [JAAS integration guide](https://canonical.com/juju/docs/jaas/latest/howto/manage-your-jaas-deployment/#integrate-jaas-with-the-juju-dashboard) for the JIMM settings.

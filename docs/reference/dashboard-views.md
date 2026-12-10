@@ -10,6 +10,8 @@ The Dashboard shows information returned by the connected Juju controller or JIM
 
 After sign-in, **Models** is the landing page. It lists the models the backend returns for your account. Group the list by status (the default), cloud or owner. A model with a name and qualifier links to its detail page.
 
+Use **Search and filter** to narrow the list by cloud, owner, region, credential or search text. The page URL records the filters and grouping, so you can share the same view. Each reader still sees only the models their account can access.
+
 (juju-dashboard-model-details-view)=
 
 ## Model details view
