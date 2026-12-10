@@ -60,7 +60,7 @@ The prompt starts with `ubuntu@` and shows your VM's name. Commands you type her
 
 ### Bootstrap a controller
 
-In the VM, use {external+k8s:doc}`Canonical Kubernetes <index>` to set up a single-node cluster, then install Juju. Use the channels in this tutorial: the full lab was verified with Juju 3.6.30 and Dashboard 0.15.1.
+In the VM, use {external+k8s:doc}`Canonical Kubernetes <index>` to set up a single-node cluster, then install Juju. Use the channels in this tutorial: the full lab was verified with Juju 3.6.30 and Dashboard 0.16.0.
 
 ```{terminal}
 :copy:
@@ -140,7 +140,7 @@ The Dashboard needs a connection to the controller to show its models and act on
 :copy:
 :user: ubuntu
 :host: dashboard-lab
-juju deploy -m dashboard-lab:controller juju-dashboard-k8s dashboard --channel=0.15/stable --base=ubuntu@24.04
+juju deploy -m dashboard-lab:controller juju-dashboard-k8s dashboard --channel=0.16/stable --base=ubuntu@24.04
 ```
 
 ```{terminal}
@@ -209,6 +209,8 @@ Forwarding from 127.0.0.1:8080 -> 8080
 ```
 
 `kubectl` listens on your workstation's loopback address and forwards traffic over TLS to the Kubernetes API. Leave the command running once it reports that forwarding is ready. Open `http://127.0.0.1:8080/` in your workstation browser and sign in as `admin` with the password you just set.
+
+The Dashboard 0.16.0 release image displays **Version 0.16.0-beta.3** in the sidebar.
 
 The **Models** page should list the `controller` model. Open **Controllers** to see which controller the Dashboard is connected to. So far, that controller manages only its own model. Next you'll give it a workload you can explore.
 
