@@ -8,7 +8,7 @@ You'll set up a Juju controller in a disposable virtual machine and connect the 
 
 You'll need:
 
-- An amd64 Ubuntu workstation with Internet access, a browser, [Multipass](https://documentation.ubuntu.com/multipass/stable/how-to-guides/install-multipass/) and [`kubectl` 1.35](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/).
+- An amd64 Ubuntu workstation with Internet access and a browser.
 - Enough resources for an Ubuntu 24.04 virtual machine with 4 CPUs, 8 GB RAM and 50 GB disk.
 - Familiarity with a Bash terminal.
 
@@ -16,7 +16,7 @@ You'll need:
 
 ### Launch a virtual machine
 
-Run the tutorial in an Ubuntu virtual machine (VM) so you can remove Juju and its workloads together when you're done.
+Run the tutorial in an Ubuntu virtual machine (VM) so you can remove Juju and its workloads together when you're done. First, [install Multipass](https://documentation.ubuntu.com/multipass/stable/how-to-guides/install-multipass/).
 
 On your workstation, check for existing VMs:
 
@@ -60,7 +60,7 @@ The prompt starts with `ubuntu@` and shows your VM's name. Commands you type her
 
 ### Bootstrap a controller
 
-In the VM, bring up a single-node Kubernetes cluster and install the Juju client:
+In the VM, use [Canonical Kubernetes](https://documentation.ubuntu.com/canonical-kubernetes/) to set up a single-node cluster, then install the Juju client:
 
 ```{terminal}
 :copy:
@@ -188,7 +188,17 @@ exit
 
 ### Open the Dashboard in your browser
 
-On your workstation, forward a local port to the Dashboard pod. Run the whole pipeline: Multipass passes the lab's Kubernetes credentials directly to `kubectl` without saving them to a file on your workstation.
+The Canonical Kubernetes snap includes `kubectl` inside the VM. For the browser, you also need a client on your workstation so the forwarded port opens there, not in the VM. Use `kubectl` 1.34, 1.35 or 1.36. If you don't have `kubectl` installed, run:
+
+```{terminal}
+:copy:
+:prompt: workstation$
+sudo snap install kubectl --classic --channel=1.35/stable
+```
+
+If you already have an incompatible version, use the [Kubernetes installation guide](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/) to select one that works with the lab's Kubernetes 1.35 cluster.
+
+Now forward a local port to the Dashboard pod. Run the whole pipeline: Multipass passes the lab's Kubernetes credentials directly to `kubectl` without saving them to a file on your workstation.
 
 ```{terminal}
 :copy:
