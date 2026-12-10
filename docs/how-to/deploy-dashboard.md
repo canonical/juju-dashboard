@@ -44,7 +44,7 @@ Check that the status output lists a relation between `dashboard:controller` and
 
 ### Publish the Dashboard URL
 
-On native Juju 4.1, the `juju dashboard` command cannot obtain the URL from the controller. Use the deployed HTTPS URL directly; the controller relation supplies the API endpoint to the Dashboard independently of that command.
+On native Juju 4.0 and 4.1, the `juju dashboard` command cannot obtain the URL from the controller. Use the deployed HTTPS URL directly; the controller relation supplies the API endpoint to the Dashboard independently of that command.
 
 On native Juju 3.6, the {external+juju36:ref}`juju dashboard command <command-juju-dashboard>` can open a local tunnel when the controller returns connection details for the integrated Dashboard. Run it on the workstation where you use the browser.
 

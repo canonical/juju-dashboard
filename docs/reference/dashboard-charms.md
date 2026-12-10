@@ -6,8 +6,6 @@ The machine and Kubernetes charms serve the same Dashboard. They declare the sam
 
 To deploy and connect either charm, see [Manage the Dashboard](#manage-the-juju-dashboard).
 
-(variants)=
-
 ## Deployment requirements
 
 Use [`juju-dashboard`](https://charmhub.io/juju-dashboard) in a machine model and [`juju-dashboard-k8s`](https://charmhub.io/juju-dashboard-k8s) in a Kubernetes model.

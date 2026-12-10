@@ -4,6 +4,8 @@
 
 A credential gives Juju access to a cloud. In **Credentials**, you manage the credentials stored on the controller the Dashboard connects to.
 
+The **Credentials** view and the tasks on this page describe the development Dashboard. If your release does not have this view, use the {external+juju:ref}`Juju CLI to manage credentials <manage-credentials>`.
+
 (add-dashboard-credential)=
 
 ## Add a credential

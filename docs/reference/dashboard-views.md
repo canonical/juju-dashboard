@@ -34,7 +34,7 @@ See the {ref}`Web CLI compatibility reference <juju-web-cli>` if the command pan
 
 ## Credentials view
 
-**Credentials** lists cloud credentials the connected controller returns for the signed-in user. It doesn't include credentials stored only by a local Juju CLI client. Filter the list by **Cloud** or **Credential**.
+In the development Dashboard, **Credentials** lists cloud credentials the connected controller returns for the signed-in user. It doesn't include credentials stored only by a local Juju CLI client. Filter the list by **Cloud** or **Credential**.
 
 **Auth Type** shows the authentication method, and **Models** counts the models reported as using the credential. While details are loading or if they fail to load, the table can show a dash for **Auth Type**, `0` for **Models**, and **Not in use**. Those values do not establish that the credential is unused.
 

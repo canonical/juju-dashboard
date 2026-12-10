@@ -20,8 +20,9 @@ To add a model, you need permission to create models and a credential for an ava
 
 1. In **Models**, select **Add model**.
 2. Enter the model name and choose the cloud and credential. Select a region if you need one.
-3. To set model configuration or constraints during creation, select **Next** and change the fields under **Configuration & Constraints (optional)**.
-4. Select **Add model**. Confirm that the new model appears in **Models**, then open it.
+3. If you want to configure the model at creation, select **Next** to open **Configuration & Constraints (optional)**. Use **Disabled commands (optional)** to set a command block.
+4. To share the model at creation, select **Next** again to open **Access Management (optional)**. Add users and choose their access levels. You can lower your own access if you are not a controller superuser and another user will remain a model admin.
+5. Select **Add model**. Confirm that the new model appears in **Models**, then open it and check any settings or access you chose.
 
 (inspect-a-dashboard-model)=
 
@@ -35,7 +36,7 @@ From the model, you can [configure an application](#configuring-applications) or
 
 ## Run a model command in the browser
 
-This task requires [a controller that supports the Web CLI](#juju-web-cli). If your controller doesn't support it, use the standalone Juju CLI.
+Use the [Web CLI](#juju-web-cli) for supported commands in the open model. In JAAS, or if your controller does not support the Web CLI, use the standalone Juju CLI.
 
 1. Open a model from **Models**.
 2. At the bottom of the model page, enter `help` in the **enter command** field and press Enter. The prompt already shows `$ juju`; type the command without the `juju` prefix.
@@ -53,17 +54,17 @@ In JAAS, use your deployment's [permissions workflow](#dashboard-jaas-features).
 
 ## Destroy a workload model
 
-Destroying a model can remove its applications, machines and storage. Confirm the model name and owner and preserve any data you need before proceeding. The Dashboard disables this action for the controller model or if the account fails the [model configuration check](#dashboard-model-configuration).
+Destroying a model can remove its applications, machines and storage. Confirm the model name and owner and preserve any data you need before proceeding. The Dashboard does not force destruction. It disables the action for the controller model or if the account fails the [model configuration check](#dashboard-model-configuration). If another model is consuming an offer from this model, remove the cross-model relation before retrying.
 
 1. On the **Models** list, open the actions menu in the row for the model you intend to destroy and select **Destroy model**.
-2. Review the dialog and confirm with **Destroy model** only if it names the intended model.
+2. Check the target model and any applications, machines, attached storage and cross-model relations shown in the dialog. Confirm with **Destroy model** only if you intend to remove the listed model and its resources.
 3. Wait for the model's row to disappear. A row marked **Destroying model...** means the request is still in progress. If the Dashboard reports a refusal, resolve the reported reason before retrying.
 
 ## Destroy several workload models
 
-For multiple models, review each model and its resources before confirming. The review skips models you cannot destroy, such as a model for which you only have read access.
+The review skips models you cannot destroy, such as a model for which you only have read access.
 
 1. In **Models**, select the rows you intend to destroy and choose **Review & destroy** for that selection.
-2. Open each model in the review. Select **Mark as reviewed** after checking its resources, or **Skip model** to leave it untouched.
+2. To track which models you have checked, use **Mark as reviewed** on each one, or enable **Mark empty models as reviewed** when available. Marking is optional and does not change the selection. Use **Skip model** to leave a model untouched.
 3. Select **Complete review & destroy**. Check the final targets and enter the confirmation text if prompted. If only one model remains in the selection, the Dashboard opens the single-model confirmation instead.
 4. In **Models**, wait for the intended rows to disappear and check that any skipped models remain. Resolve any reported failures separately; the request can succeed for some models and fail for others.
