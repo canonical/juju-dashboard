@@ -10,7 +10,7 @@
 
 <br />
 
-![Juju Dashboard](/docs/images/dashboard.png)
+![Juju Dashboard](.github/images/dashboard.png)
 
 </div>
 
@@ -31,6 +31,8 @@ access.
 See the [Dashboard manual](docs/index.md) for user tasks, charm configuration
 and compatibility. The manual follows Dashboard releases, independently of
 Juju and JAAS.
+
+For development, building charms or running tests, start with [Developing Juju Dashboard](HACKING.md).
 
 If you think there's something that needs documenting or an issue with the
 current docs let us know either via the [community](#community) or [file an issue](#issues).

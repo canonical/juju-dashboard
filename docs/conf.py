@@ -63,15 +63,10 @@ extensions = [
 if html_baseurl:
     extensions.append("sphinx_sitemap")
 
-# Existing build and test notes remain developer resources on GitHub.
 exclude_patterns = [
     ".venv*",
     "_build",
     "_dev",
-    "building-charms.md",
-    "debugging-cloud-init.md",
-    "local-e2e-setup.md",
-    "sources-and-processes.md",
 ]
 myst_heading_anchors = 4
 myst_enable_extensions = ["colon_fence", "substitution"]

@@ -37,7 +37,7 @@ cd ./charms/machine-charm
 ```
 
 Then follow the instructions to [build and
-deploy](/docs/building-charms.md#building-and-testing-the-machine-charm)
+deploy](docs-developers/building-charms.md#building-and-testing-the-machine-charm)
 the machine charm and finally, follow the [QA steps](#qa-steps).
 
 ### Local k8s controller
@@ -46,7 +46,7 @@ To QA the dashboard in Kubernetes you will need a local k8s environment which ca
 
 Once you have K8s running, shell or ssh into the Multipass container that is
 running K8s and follow the instructions to [build and
-deploy](/docs/building-charms.md#building-and-testing-the-k8s-charm)
+deploy](docs-developers/building-charms.md#building-and-testing-the-k8s-charm)
 the Kubernetes charm and finally, follow the [QA steps](#qa-steps).
 
 ## QA steps
