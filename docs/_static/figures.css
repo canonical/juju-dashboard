@@ -1,4 +1,4 @@
-/* Ulwazi does not center MyST figures marked with :align: center. */
+/* Match ggarch's centering for figures explicitly aligned to the center. */
 figure.align-center {
   margin-inline: 0;
 }
@@ -6,4 +6,8 @@ figure.align-center {
 figure.align-center > img {
   display: block;
   margin-inline: auto;
+}
+
+figure.align-center > figcaption {
+  text-align: center;
 }
