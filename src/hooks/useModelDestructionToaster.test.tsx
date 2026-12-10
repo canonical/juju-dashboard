@@ -4,7 +4,6 @@ import { vi, describe, it, expect, beforeEach } from "vitest";
 
 import { ToastCardTestId } from "components/ToastCard";
 import { actions as jujuActions } from "store/juju";
-import modelListSource from "store/middleware/source/model-list";
 import type { RootState } from "store/store";
 import { jujuStateFactory, rootStateFactory } from "testing/factories";
 import { configFactory, generalStateFactory } from "testing/factories/general";
@@ -100,7 +99,7 @@ describe("useModelDestructionToaster", () => {
     ).toHaveLength(1);
   });
 
-  it("shows a negative toast and dispatches clear and invalidate actions on failure", async () => {
+  it("shows a negative toast and dispatches the clear action on failure", async () => {
     state.juju.destroyModel.xyz456 = {
       modelName: "enterprise",
       totalCount: 1,
@@ -113,9 +112,6 @@ describe("useModelDestructionToaster", () => {
 
     const clearAction = jujuActions.clearDestroyedModels({
       modelUUIDs: ["xyz456"],
-      wsControllerURL: "wss://example.com:17070/api",
-    });
-    const invalidateAction = modelListSource.actions.invalidate({
       wsControllerURL: "wss://example.com:17070/api",
     });
 
@@ -135,9 +131,6 @@ describe("useModelDestructionToaster", () => {
       expect(
         actions.find((dispatch) => dispatch.type === clearAction.type),
       ).toMatchObject(clearAction);
-      expect(
-        actions.find((dispatch) => dispatch.type === invalidateAction.type),
-      ).toMatchObject(invalidateAction);
     });
   });
 

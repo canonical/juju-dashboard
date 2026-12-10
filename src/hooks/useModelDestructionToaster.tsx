@@ -5,7 +5,6 @@ import { Link } from "react-router";
 import { getWSControllerURL } from "store/general/selectors";
 import { actions as jujuActions } from "store/juju";
 import { getDestructionState } from "store/juju/selectors";
-import modelListSource from "store/middleware/source/model-list";
 import { useAppSelector } from "store/store";
 import { externalURLs } from "urls";
 import { toErrorString } from "utils";
@@ -83,9 +82,6 @@ export default function useModelDestructionToaster(): void {
             );
             shownToastIds.current.push(toastId);
           }
-          // Invalidate the model list to ensure we have the most up-to-date information.
-          dispatch(modelListSource.actions.invalidate({ wsControllerURL }));
-
           // Dispatch the clear action to remove this entry from the state.
           dispatch(
             jujuActions.clearDestroyedModels({

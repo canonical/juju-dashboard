@@ -13,7 +13,7 @@ import { useNavigate } from "react-router";
 
 import useModelDestructionData from "hooks/useModelDestructionData";
 import { getWSControllerURL } from "store/general/selectors";
-import { actions as jujuActions } from "store/juju";
+import { destroyModels } from "store/middleware/process";
 import { useAppSelector } from "store/store";
 import { testId } from "testing/utils";
 import urls, { externalURLs } from "urls";
@@ -186,7 +186,7 @@ export default function DestroyModelDialog({
 
   const handleConfirm = (): void => {
     dispatch(
-      jujuActions.destroyModels({
+      destroyModels.run({
         models: [
           {
             "model-tag": `model-${modelUUID}`,

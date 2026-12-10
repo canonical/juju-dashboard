@@ -1,4 +1,3 @@
-import { NotificationSeverity } from "@canonical/react-components";
 import { unwrapResult } from "@reduxjs/toolkit";
 import { isAction, type Middleware } from "redux";
 
@@ -14,7 +13,6 @@ import {
   crossModelQuery,
   findAuditEvents,
 } from "juju/jimm/api";
-import type { DestroyModelErrors } from "juju/types";
 import { actions as appActions, thunks as appThunks } from "store/app";
 import { updateModelStatuses } from "store/app/actions";
 import { actions as generalActions } from "store/general";
@@ -23,8 +21,6 @@ import { actions as jujuActions } from "store/juju";
 import { getDestructionState, getModelList } from "store/juju/selectors";
 import { addControllerCloudRegion } from "store/juju/thunks";
 import { type ModelDestructionParams, DisableType } from "store/juju/types";
-import { pluralize } from "store/juju/utils/models";
-import modelListSource from "store/middleware/source/model-list";
 import type { RootState, Store } from "store/store";
 import { AccessLevel, isSpecificAction } from "types";
 import { getUserName, toErrorString } from "utils";
@@ -36,7 +32,7 @@ import {
   createConnectionMiddleware,
   type ConnectionManager,
 } from "./connection";
-import { disableCommand } from "./process";
+import { destroyModels, disableCommand } from "./process";
 import cloudInfoMiddleware from "./source/cloud-info";
 import modelListMiddleware from "./source/model-list";
 import { ModelsError } from "./types";
@@ -185,7 +181,7 @@ function runModelPoller(
       if (Object.entries(cliTriggeredDestructions).length > 0) {
         for (const wsControllerURL in cliTriggeredDestructions) {
           reduxStore.dispatch(
-            jujuActions.destroyModels({
+            destroyModels.run({
               models: cliTriggeredDestructions[wsControllerURL],
               cliTriggered: true,
               wsControllerURL,
@@ -408,170 +404,6 @@ function runModelPoller(
             tuples,
             errors: errorMessage,
           }),
-        );
-      }
-      // The action has already been passed to the next middleware
-      // at the top of this handler.
-      return;
-    } else if (
-      isSpecificAction<ReturnType<typeof jujuActions.destroyModels>>(
-        action,
-        jujuActions.destroyModels.type,
-      )
-    ) {
-      // Intercept destroyModels actions and fetch and store
-      // the models via the controller connection.
-      const { wsControllerURL, models, cliTriggered = false } = action.payload;
-      // Immediately pass the action along so that it can be handled by the
-      // reducer to update the loading state.
-      next(action);
-      const conn = await connections
-        .get(wsControllerURL)
-        .catch((_err) => undefined);
-      if (!conn) {
-        return;
-      }
-      let remainingModels: string[] = [];
-      const destroyModelErrors: DestroyModelErrors = [];
-
-      // Check if the operation was triggered from the CLI. If yes, don't call the facade.
-      if (cliTriggered) {
-        remainingModels = models.map(({ modelUUID }) => modelUUID);
-      } else {
-        try {
-          const result = await conn.facades.modelManager?.destroyModels({
-            models,
-          });
-          result?.results.forEach((errorResult, index) => {
-            if (errorResult.error) {
-              destroyModelErrors.push([
-                models[index].modelUUID,
-                errorResult.error.message,
-              ]);
-            } else {
-              remainingModels.push(models[index].modelUUID);
-            }
-          });
-        } catch (error) {
-          logger.error("Could not destroy model", error);
-          if (models.length === 1) {
-            reduxStore.dispatch(
-              jujuActions.destroyModelErrors({
-                errors: [
-                  [
-                    models[0].modelUUID,
-                    "Something went wrong during the model destruction process",
-                  ],
-                ],
-              }),
-            );
-          } else {
-            // Fire one grouped toast and clear state directly.
-            reduxStore.dispatch(
-              appActions.createToast({
-                message: `Something went wrong during the model destruction process. Failed to destroy ${models.length} models.`,
-                severity: NotificationSeverity.NEGATIVE,
-              }),
-            );
-            reduxStore.dispatch(
-              jujuActions.clearDestroyedModels({
-                modelUUIDs: models.map(({ modelUUID }) => modelUUID),
-                wsControllerURL,
-              }),
-            );
-          }
-        }
-      }
-
-      // Dispatch partial errors, if any, and continue with successful destructions
-      if (destroyModelErrors.length > 0) {
-        reduxStore.dispatch(
-          jujuActions.destroyModelErrors({ errors: destroyModelErrors }),
-        );
-      }
-
-      // Only proceed to check for completion if at least one model had no errors
-      if (destroyModelErrors.length < models.length) {
-        if (models.length === 1) {
-          reduxStore.dispatch(
-            jujuActions.updateDestroyModelsLoading({
-              modelUUIDs: remainingModels,
-              wsControllerURL,
-            }),
-          );
-        } else if (remainingModels.length > 0) {
-          // Fire a single grouped loading toast directly if multiple models are being destroyed.
-          reduxStore.dispatch(
-            appActions.createToast({
-              message: `Destroying ${remainingModels.length} ${pluralize(remainingModels.length, "model")}...`,
-              severity: NotificationSeverity.INFORMATION,
-            }),
-          );
-        }
-
-        do {
-          const modelInfos = await fetchModelInfo(conn, remainingModels);
-
-          // Get the list of models that are not destroyed yet
-          const destroyedModels =
-            modelInfos?.results.reduce<string[]>((acc, info, index) => {
-              if (!info.result?.life) {
-                acc.push(remainingModels[index]);
-              }
-              return acc;
-            }, []) ?? [];
-
-          if (destroyedModels.length === remainingModels.length) {
-            if (models.length === 1) {
-              reduxStore.dispatch(
-                jujuActions.updateModelsDestroyed({
-                  modelUUIDs: remainingModels,
-                  wsControllerURL,
-                }),
-              );
-            } else {
-              // Fire grouped success toast and clear state directly.
-              const succeededCount = models.length - destroyModelErrors.length;
-              reduxStore.dispatch(
-                appActions.createToast({
-                  message: `${succeededCount} ${pluralize(succeededCount, "model")} destroyed`,
-                  severity: NotificationSeverity.POSITIVE,
-                }),
-              );
-              reduxStore.dispatch(
-                jujuActions.clearDestroyedModels({
-                  modelUUIDs: remainingModels,
-                  wsControllerURL,
-                }),
-              );
-            }
-            break;
-          }
-
-          if (destroyedModels.length > 0 && models.length === 1) {
-            // Only needed for single model so the hook can track incremental progress.
-            reduxStore.dispatch(
-              jujuActions.updateModelsDestroyed({
-                modelUUIDs: destroyedModels,
-                wsControllerURL,
-              }),
-            );
-          }
-          remainingModels = remainingModels.filter(
-            (modelUUID) => !destroyedModels.includes(modelUUID),
-          );
-
-          // TODO: Clear this timeout once the action is migrated to source.
-          // Wait 10s then start again.
-          await new Promise((resolve) => {
-            setTimeout(() => {
-              resolve(true);
-            }, 10000);
-          });
-        } while (remainingModels.length > 0);
-        // Invalidate the model list to ensure we have the most up-to-date information.
-        reduxStore.dispatch(
-          modelListSource.actions.invalidate({ wsControllerURL }),
         );
       }
       // The action has already been passed to the next middleware
