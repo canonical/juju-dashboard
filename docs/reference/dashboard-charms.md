@@ -6,14 +6,17 @@ The machine and Kubernetes charms serve the same Dashboard. They declare the sam
 
 To deploy and connect either charm, see [Manage the Dashboard](#manage-the-juju-dashboard).
 
-## Variants
+(variants)=
 
-| Charm | Deployment model | Workload |
-| --- | --- | --- |
-| [`juju-dashboard`](https://charmhub.io/juju-dashboard) | Machine | Runs on the machine without an OCI resource. |
-| [`juju-dashboard-k8s`](https://charmhub.io/juju-dashboard-k8s) | Kubernetes | Runs in a container from the `dashboard-image` OCI resource. |
+## Deployment requirements
+
+Use [`juju-dashboard`](https://charmhub.io/juju-dashboard) in a machine model and [`juju-dashboard-k8s`](https://charmhub.io/juju-dashboard-k8s) in a Kubernetes model.
 
 Both charm manifests declare Juju 3.6 or later, but earlier than 5.0, and Ubuntu 22.04 and 24.04 on amd64 and arm64. The Kubernetes charm also declares the `k8s-api` assumption. These are source declarations. Check the published revision for the bases and architectures of a particular release. A compatible Juju version does not by itself establish {ref}`Web CLI compatibility <juju-web-cli>`.
+
+## Resources
+
+`juju-dashboard-k8s` runs its `dashboard` container from the `dashboard-image` OCI resource. The machine charm has no declared charm resources.
 
 ## Configuration
 
@@ -26,7 +29,9 @@ These settings affect the Dashboard on both charms:
 
 Both manifests also declare `controller-url`, `identity-provider-url` and `is-juju`. Neither charm uses these options as overrides: the workload takes its controller connection and authentication settings from the `controller` relation.
 
-## Relations and URLs
+(relations-and-urls)=
+
+## Relation endpoints
 
 | Endpoint | Available on | Interface | Purpose |
 | --- | --- | --- | --- |
@@ -35,5 +40,11 @@ Both manifests also declare `controller-url`, `identity-provider-url` and `is-ju
 | `nginx-route` | Both | `nginx-route` | Integrates with an Nginx ingress provider. |
 | `haproxy-route` | Machine | `haproxy-route` | Integrates with an HAProxy route provider. |
 | `ingress` | Kubernetes | `ingress` | The path in the URL published by this provider supplies the Dashboard base path. |
+
+## Actions
+
+Neither Dashboard charm defines Juju actions. The Dashboard can [run actions on workload charms](#run-a-charm-action) in the model you're viewing.
+
+## Browser access
 
 The Dashboard workload listens over HTTP. Terminate browser TLS at the ingress or reverse proxy; the listener port and the browser URL are separate. In Juju mode, the Dashboard uses its own origin to proxy controller API traffic. In JAAS mode, it sends the browser to the JIMM API address from the relation. Follow the [JAAS Kubernetes integration](https://canonical.com/juju/docs/jaas/latest/howto/manage-your-jaas-deployment/#integrate-jaas-with-the-juju-dashboard); the machine JIMM charm's compatible-looking endpoint does not supply the relation keys this Dashboard expects.
