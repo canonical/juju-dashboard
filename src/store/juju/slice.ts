@@ -40,6 +40,7 @@ import type {
   ChangeModelCredentialEntry,
   RemoveCredentialEntry,
   RemoveCredentialWithModelsEntry,
+  ReplaceCredentialEntry,
   ModelDestructionParams,
   ModelSelectionParams,
   CredentialContentsState,
@@ -184,6 +185,7 @@ const slice = createSlice({
     removeCredential: {},
     changeModelCredential: {},
     removeCredentialWithModels: {},
+    replaceCredential: {},
     addCredentialState: {},
   } as JujuState,
   reducers: {
@@ -309,6 +311,7 @@ const slice = createSlice({
       state.removeCredential = {};
       state.changeModelCredential = {};
       state.removeCredentialWithModels = {};
+      state.replaceCredential = {};
       state.addCredentialState = {};
     },
     setModelCanConfigure: (
@@ -1198,6 +1201,48 @@ const slice = createSlice({
       action: PayloadAction<{ credentialTag: string } & WsControllerURLParam>,
     ) => {
       delete state.removeCredentialWithModels[action.payload.credentialTag];
+    },
+    setReplaceCredentialRunning: (
+      state,
+      action: PayloadAction<
+        {
+          credentialTag: string;
+          running: boolean;
+        } & WsControllerURLParam
+      >,
+    ) => {
+      if (!state.replaceCredential[action.payload.credentialTag]) {
+        state.replaceCredential[action.payload.credentialTag] = {
+          running: false,
+          outcome: null,
+        };
+      }
+      state.replaceCredential[action.payload.credentialTag].running =
+        action.payload.running;
+    },
+    setReplaceCredentialOutcome: (
+      state,
+      action: PayloadAction<
+        {
+          credentialTag: string;
+          outcome: ReplaceCredentialEntry["outcome"];
+        } & WsControllerURLParam
+      >,
+    ) => {
+      if (!state.replaceCredential[action.payload.credentialTag]) {
+        state.replaceCredential[action.payload.credentialTag] = {
+          running: false,
+          outcome: null,
+        };
+      }
+      state.replaceCredential[action.payload.credentialTag].outcome =
+        action.payload.outcome;
+    },
+    clearReplaceCredential: (
+      state,
+      action: PayloadAction<{ credentialTag: string } & WsControllerURLParam>,
+    ) => {
+      delete state.replaceCredential[action.payload.credentialTag];
     },
     setAddCredentialRunning: (
       state,

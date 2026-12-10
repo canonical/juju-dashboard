@@ -371,6 +371,20 @@ describe("reducers", () => {
     ).toStrictEqual({});
   });
 
+  it("clearModelData resets the replace credential state", () => {
+    const state = jujuStateFactory.build({
+      replaceCredential: {
+        "cloudcred-aws_admin_default": {
+          running: false,
+          outcome: { result: {} },
+        },
+      },
+    });
+    expect(
+      reducer(state, actions.clearModelData()).replaceCredential,
+    ).toStrictEqual({});
+  });
+
   it("setDestroyModels", () => {
     const state = jujuStateFactory.build();
     const destroyModelParams = [
@@ -2548,6 +2562,101 @@ describe("reducers", () => {
             wsControllerURL,
           }),
         ).removeCredentialWithModels,
+      ).toStrictEqual({ "cloudcred-aws_admin_other": other });
+    });
+  });
+
+  describe("replaceCredential", () => {
+    const credentialTag = "cloudcred-aws_eggman@external_my-cred";
+    const wsControllerURL = "wss://example.com/api";
+
+    it("updates running", () => {
+      const state = jujuStateFactory.build({
+        replaceCredential: {
+          [credentialTag]: { running: true, outcome: null },
+        },
+      });
+      const result = reducer(
+        state,
+        actions.setReplaceCredentialRunning({
+          credentialTag,
+          running: false,
+          wsControllerURL,
+        }),
+      );
+      expect(result.replaceCredential).toStrictEqual({
+        [credentialTag]: { running: false, outcome: null },
+      });
+    });
+
+    it("updates outcome", () => {
+      const state = jujuStateFactory.build({
+        replaceCredential: {
+          [credentialTag]: { running: true, outcome: null },
+        },
+      });
+      const result = reducer(
+        state,
+        actions.setReplaceCredentialOutcome({
+          credentialTag,
+          outcome: { result: { abc123: "boom" } },
+          wsControllerURL,
+        }),
+      );
+      expect(result.replaceCredential).toStrictEqual({
+        [credentialTag]: {
+          running: true,
+          outcome: { result: { abc123: "boom" } },
+        },
+      });
+    });
+
+    it("adds an entry for the credential when it starts running", () => {
+      const state = jujuStateFactory.build();
+      const result = reducer(
+        state,
+        actions.setReplaceCredentialRunning({
+          credentialTag,
+          running: true,
+          wsControllerURL,
+        }),
+      );
+      expect(result.replaceCredential).toStrictEqual({
+        [credentialTag]: { running: true, outcome: null },
+      });
+    });
+
+    it("adds an entry for the credential when its outcome is set first", () => {
+      const state = jujuStateFactory.build();
+      const result = reducer(
+        state,
+        actions.setReplaceCredentialOutcome({
+          credentialTag,
+          outcome: { result: {} },
+          wsControllerURL,
+        }),
+      );
+      expect(result.replaceCredential).toStrictEqual({
+        [credentialTag]: { running: false, outcome: { result: {} } },
+      });
+    });
+
+    it("clearReplaceCredential only removes the matching entry", () => {
+      const other = { running: false, outcome: { result: {} } };
+      const state = jujuStateFactory.build({
+        replaceCredential: {
+          [credentialTag]: { running: false, outcome: { result: {} } },
+          "cloudcred-aws_admin_other": other,
+        },
+      });
+      expect(
+        reducer(
+          state,
+          actions.clearReplaceCredential({
+            credentialTag,
+            wsControllerURL,
+          }),
+        ).replaceCredential,
       ).toStrictEqual({ "cloudcred-aws_admin_other": other });
     });
   });

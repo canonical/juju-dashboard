@@ -168,6 +168,7 @@ import {
   getModelMigrationTargets,
   getRemoveCredential,
   getRemoveCredentialWithModels,
+  getReplaceCredential,
   getControllerByUUID,
   getModelMigrationControllersByVersion,
   getModelUpgradeVersions,
@@ -4016,6 +4017,32 @@ describe("getRemoveCredentialWithModels", () => {
         state,
         "cloudcred-aws_eggman@external_my-cred",
       ),
+    ).toStrictEqual({ running: false, outcome: null });
+  });
+});
+
+describe("getReplaceCredential", () => {
+  it("fetches the entry for the credential", () => {
+    const entry = {
+      running: false,
+      outcome: { result: { abc123: "boom" } },
+    };
+    const state = rootStateFactory.build({
+      juju: {
+        replaceCredential: {
+          "cloudcred-aws_eggman@external_my-cred": entry,
+        },
+      },
+    });
+    expect(
+      getReplaceCredential(state, "cloudcred-aws_eggman@external_my-cred"),
+    ).toStrictEqual(entry);
+  });
+
+  it("returns default for non-existing credential", () => {
+    const state = rootStateFactory.build();
+    expect(
+      getReplaceCredential(state, "cloudcred-aws_eggman@external_my-cred"),
     ).toStrictEqual({ running: false, outcome: null });
   });
 });
