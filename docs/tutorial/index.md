@@ -204,6 +204,12 @@ The **Models** page should list the `controller` model. Open **Controllers** to 
 
 ## Explore a workload model
 
+```{figure} images/model-applications.png
+:alt: The dashboard-demo model has Applications selected and lists data-integrator and mongodb-k8s in the same table.
+
+The **Applications** tab groups both workloads under `dashboard-demo`. Their statuses can change as the charms start.
+```
+
 Open a second terminal on your workstation and enter the VM again:
 
 ```{terminal}
@@ -237,25 +243,19 @@ juju deploy -m dashboard-lab:dashboard-demo data-integrator --channel=latest/sta
 
 In the browser, return to **Models** and open `dashboard-demo`. Its **Applications** tab shows both applications. Open `data-integrator` to see its units. An application groups the units Juju manages for that charm; a unit shows the state of one running instance.
 
-```{figure} images/model-applications.png
-:alt: The dashboard-demo model has Applications selected and lists data-integrator and mongodb-k8s in the same table.
-
-The **Applications** tab groups both workloads under `dashboard-demo`. Their statuses can change as the charms start.
-```
-
 ## Change an application setting
-
-Data Integrator asks MongoDB for access to a named database. Set that name from the Dashboard before connecting the applications:
-
-1. On the `data-integrator` application page, select **Configure**.
-2. Set `database-name` to `dashboard-demo`. Select **Save and apply**, then **Yes, apply changes**.
-3. Reload the page and sign in again if prompted. Reopen **Configure** and check that `database-name` still shows `dashboard-demo`.
 
 ```{figure} images/data-integrator-configuration.png
 :alt: The data-integrator Configure panel shows dashboard-demo in the database-name field.
 
 Reopening **Configure** shows the saved value for `database-name`.
 ```
+
+Data Integrator asks MongoDB for access to a named database. Set that name from the Dashboard before connecting the applications:
+
+1. On the `data-integrator` application page, select **Configure**.
+2. Set `database-name` to `dashboard-demo`. Select **Save and apply**, then **Yes, apply changes**.
+3. Reload the page and sign in again if prompted. Reopen **Configure** and check that `database-name` still shows `dashboard-demo`.
 
 ## Inspect an integration
 
@@ -272,6 +272,12 @@ In the browser, open `dashboard-demo` and select **Integrations**. Check that th
 
 ## Track a charm action
 
+```{figure} images/action-logs.png
+:alt: In Action Logs, get-credentials and its data-integrator/0 task are completed, with the credential output collapsed.
+
+**Action Logs** reports completion for the operation and for the unit task beneath it, without showing the credentials.
+```
+
 A charm action asks Juju to run an operation on a unit. The Dashboard lets you send the request and check whether it completed.
 
 1. Open `data-integrator` from the model's **Applications** tab. Select the checkbox for `data-integrator/0`, then select **Run action**.
@@ -279,12 +285,6 @@ A charm action asks Juju to run an operation on a unit. The Dashboard lets you s
 3. Open **Action Logs** in `dashboard-demo`. Find the `get-credentials` operation and check that the task for `data-integrator/0` completes. If the operation is missing or still appears to be running, switch to **Applications** and back to **Action Logs** to load the latest result. The action result can contain generated credentials: leave the output collapsed or inspect it privately. Do not copy it into a shared log or screenshot.
 
 You used the Dashboard to move from controller inventory to a model, an application, a unit, and the result of a Juju operation. The task status in **Action Logs**, not the confirmation dialog, tells you whether the controller completed the request.
-
-```{figure} images/action-logs.png
-:alt: In Action Logs, get-credentials and its data-integrator/0 task are completed, with the credential output collapsed.
-
-**Action Logs** reports completion for the operation and for the unit task beneath it, without showing the credentials.
-```
 
 ## Remove the lab
 
