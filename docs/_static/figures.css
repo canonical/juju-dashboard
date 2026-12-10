@@ -1,0 +1,9 @@
+/* Ulwazi does not center MyST figures marked with :align: center. */
+figure.align-center {
+  margin-inline: 0;
+}
+
+figure.align-center > img {
+  display: block;
+  margin-inline: auto;
+}

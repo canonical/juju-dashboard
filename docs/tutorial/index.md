@@ -206,6 +206,7 @@ The **Models** page should list the `controller` model. Open **Controllers** to 
 
 ```{figure} images/model-applications.png
 :alt: The dashboard-demo model has Applications selected and lists data-integrator and mongodb-k8s in the same table.
+:align: center
 
 The **Applications** tab groups both workloads under `dashboard-demo`. Their statuses can change as the charms start.
 ```
@@ -247,6 +248,7 @@ In the browser, return to **Models** and open `dashboard-demo`. Its **Applicatio
 
 ```{figure} images/data-integrator-configuration.png
 :alt: The data-integrator Configure panel shows dashboard-demo in the database-name field.
+:align: center
 
 Reopening **Configure** shows the saved value for `database-name`.
 ```
@@ -274,6 +276,7 @@ In the browser, open `dashboard-demo` and select **Integrations**. Check that th
 
 ```{figure} images/action-logs.png
 :alt: In Action Logs, get-credentials and its data-integrator/0 task are completed, with the credential output collapsed.
+:align: center
 
 **Action Logs** reports completion for the operation and for the unit task beneath it, without showing the credentials.
 ```
