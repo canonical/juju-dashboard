@@ -16,10 +16,19 @@ Before deploying, select a published track and channel on the chosen charm's Cha
 
 ## Deploy and connect the Dashboard charm
 
-For direct Juju, deploy the Dashboard in the controller model of a controller deployed with the Juju controller charm. You need permission to deploy applications and add an integration in that model. The commands below assume both the model and the controller application are named `controller`. Substitute their actual names before running them. Set `CHARM` to your chosen Dashboard charm name and `CHANNEL` to the published channel you selected.
+For direct Juju, deploy the Dashboard in the controller model of a controller deployed with the Juju controller charm. You need permission to deploy applications and add an integration in that model.
+
+The examples use `controller` as both the model name and the controller application name. If yours differ, use your model name after `-m` and your controller application name in `controller:dashboard`.
+
+Replace `<charm>` with your chosen Dashboard charm name and `<channel>` with its published channel. Remove the angle brackets before running the command:
+
+```text
+juju deploy -m controller <charm> dashboard --channel <channel>
+```
+
+Then connect the Dashboard to the controller:
 
 ```bash
-juju deploy -m controller "$CHARM" dashboard --channel "$CHANNEL"
 juju integrate -m controller dashboard:controller controller:dashboard
 juju status -m controller --relations
 ```
