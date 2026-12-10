@@ -1,6 +1,6 @@
 (manage-models-in-the-dashboard)=
 
-# How to manage models in the Dashboard
+# Manage models
 
 Use an existing Dashboard to create, inspect, share or destroy Juju models. These tasks act on models, not on the Dashboard deployment itself.
 
@@ -16,7 +16,7 @@ If you cannot reach the sign-in page, ask your operator to [check the deployment
 
 ## Add a model
 
-To add a model, you need permission to create models and a credential for an available cloud. In JAAS, a controller must also be available. If you have no credential for the chosen cloud, [add a cloud credential](#add-dashboard-cloud-credential) first.
+To add a model, you need permission to create models and a credential for an available cloud. In JAAS, a controller must also be available. If you have no credential for the chosen cloud, [add a credential](#add-dashboard-credential) first.
 
 1. In **Models**, select **Add model**.
 2. Enter the model name and choose the cloud and credential. Select a region if you need one.

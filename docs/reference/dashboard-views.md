@@ -38,7 +38,7 @@ See the {ref}`Web CLI compatibility reference <juju-web-cli>` if the command pan
 
 **Auth Type** shows the authentication method, and **Models** counts the models reported as using the credential. While details are loading or if they fail to load, the table can show a dash for **Auth Type**, `0` for **Models**, and **Not in use**. Those values do not establish that the credential is unused.
 
-To change the list, [add a cloud credential](#add-dashboard-cloud-credential) or [remove a cloud credential](#remove-dashboard-cloud-credential).
+To change the list, [add a credential](#add-dashboard-credential) or [remove a credential](#remove-dashboard-credential).
 
 (dashboard-model-configuration)=
 

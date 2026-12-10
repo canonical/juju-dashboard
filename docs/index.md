@@ -16,7 +16,7 @@ If you already have a Dashboard URL, use the guide for the entity you want to wo
 
 - [Manage models](how-to/manage-models.md)
 - [Manage applications](how-to/manage-applications.md)
-- [Manage cloud credentials](how-to/manage-cloud-credentials.md)
+- [Manage credentials](how-to/manage-credentials.md)
 - [Manage user secrets](how-to/manage-model-secrets.md)
 
 Look up [Dashboard views and features](reference/dashboard-views.md), [Dashboard charm settings](reference/dashboard-charms.md) and [Juju Web CLI compatibility](reference/juju-web-cli.md).
@@ -35,7 +35,7 @@ tutorial/index
 Manage the Dashboard <how-to/deploy-dashboard>
 Manage models <how-to/manage-models>
 Manage applications <how-to/manage-applications>
-Manage cloud credentials <how-to/manage-cloud-credentials>
+Manage credentials <how-to/manage-credentials>
 Manage user secrets <how-to/manage-model-secrets>
 ```
 

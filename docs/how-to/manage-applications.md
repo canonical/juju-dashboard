@@ -1,6 +1,6 @@
 (manage-applications-in-the-dashboard)=
 
-# How to manage applications in the Dashboard
+# Manage applications
 
 ## Inspect an application
 

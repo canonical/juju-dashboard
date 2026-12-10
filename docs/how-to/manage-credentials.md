@@ -1,10 +1,12 @@
-(manage-cloud-credentials)=
+(manage-credentials-in-the-dashboard)=
 
-# How to manage cloud credentials in the Dashboard
+# Manage credentials
 
-(add-dashboard-cloud-credential)=
+A credential gives Juju access to a cloud. In **Credentials**, you manage the credentials stored on the controller the Dashboard connects to.
 
-## Add a cloud credential
+(add-dashboard-credential)=
+
+## Add a credential
 
 To add a credential for a cloud your account can access, open **Credentials**. If there are no available clouds, the Dashboard disables **Add Credential**.
 
@@ -14,13 +16,13 @@ The form offers auth types that the controller lists for the selected cloud and 
 2. If the panel shows **Auth type**, choose a method and fill in its fields. Use the link to Juju's documentation beside **Auth type** when available, and keep the credential material private. For a manual cloud that uses `empty` authentication, the Dashboard skips the **Authentication Details** section.
 3. Select **Add credential**. On success, the Dashboard shows `Credential <name> added` and closes the panel. Check for the name and cloud in the credentials list before using it to [add a model](#add-a-model). If the controller rejects the request, the panel shows the error and keeps your entries so you can correct them and retry.
 
-## List cloud credentials
+## List credentials
 
 In **Credentials**, use the **Cloud** or **Credential** filter to find an entry. Use the [Credentials view reference](../reference/dashboard-views.md#credentials-view) to interpret the usage columns.
 
-(remove-dashboard-cloud-credential)=
+(remove-dashboard-credential)=
 
-## Remove a cloud credential
+## Remove a credential
 
 Check which models use the credential and switch them to another credential before removing it. **Not in use** or a **Models** count of `0` can mean usage data is missing. For direct Juju, follow [Change the credential a model uses](https://canonical.com/juju/docs/juju-cli/4.1/howto/manage-credentials/#change-the-credential-a-model-uses).
 

@@ -1,6 +1,6 @@
 (manage-secrets-in-the-dashboard)=
 
-# How to manage user secrets in the Dashboard
+# Manage user secrets
 
 Open the workload model's **Secrets** tab. The tab appears when the Dashboard can list secrets in that model. To add or change a user secret, your account also needs model configuration access and support for managing secrets. Application-owned secrets are listed but do not have the user secret management menu.
 
