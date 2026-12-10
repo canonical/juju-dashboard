@@ -22,10 +22,12 @@ version = release if publish_release else "development"
 html_title = f"{project} documentation ({version})"
 
 html_theme = "ulwazi"
+html_static_path = ["../src/static/images/logo/logo-mark.svg"]
 html_context = {
     "author": author,
     "github_url": "https://github.com/canonical/juju-dashboard",
     "discourse": "https://discourse.charmhub.io/",
+    "product_tag": "_static/logo-mark.svg",
     "feedback": False,
     # Ulwazi appends this to the product name in the footer.
     "version": release if publish_release else "",
@@ -77,3 +79,16 @@ llms_txt_description = "Documentation for the Juju Dashboard and its deployment 
 llms_txt_full_build = True
 llms_txt_suppress_unknown_node_warnings = True
 set_modern_pdf_config = True
+
+
+def _set_header_logo(app, _pagename, _templatename, context, _doctree):
+    """Resolve Ulwazi's header logo relative to the generated page."""
+    pathto = context["pathto"]
+    context["logo_img_URL"] = pathto(context["product_tag"], resource=True)
+    context["logo_link_URL"] = pathto(app.config.root_doc)
+    context["logo_title"] = project
+
+
+def setup(app):
+    app.connect("html-page-context", _set_header_logo)
+    return {"parallel_read_safe": True, "parallel_write_safe": True}

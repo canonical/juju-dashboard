@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="src/static/images/logo/logo-mark.svg" width="38" alt="Juju">
+
 # Juju Dashboard
 
 **View the real-time status of your [Juju](https://juju.is) or [JAAS](https://jaas.ai/) environment.**
