@@ -60,7 +60,7 @@ The prompt starts with `ubuntu@` and shows your VM's name. Commands you type her
 
 ### Bootstrap a controller
 
-In the VM, use [Canonical Kubernetes](https://documentation.ubuntu.com/canonical-kubernetes/) to set up a single-node cluster, then install the Juju client:
+In the VM, use [Canonical Kubernetes](https://documentation.ubuntu.com/canonical-kubernetes/) to set up a single-node cluster, then install Juju. Use the channels shown in this lab: Dashboard 0.15 works with Juju 3.6, but could not list models in testing with the Juju 4.1 beta.
 
 ```{terminal}
 :copy:
