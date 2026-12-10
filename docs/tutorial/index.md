@@ -150,7 +150,7 @@ juju deploy -m dashboard-lab:controller juju-dashboard-k8s dashboard --channel=0
 juju integrate -m dashboard-lab:controller dashboard:controller controller:dashboard
 ```
 
-Watch the Dashboard unit and its integration:
+Watch the Dashboard unit and its relation to the controller:
 
 ```{terminal}
 :copy:
@@ -259,9 +259,9 @@ Data Integrator asks MongoDB for access to a named database. Set that name from 
 2. Set `database-name` to `dashboard-demo`. Select **Save and apply**, then **Yes, apply changes**.
 3. Reload the page and sign in again if prompted. Reopen **Configure** and check that `database-name` still shows `dashboard-demo`.
 
-## Inspect an integration
+## Inspect a relation
 
-The **Integrations** tab shows which applications provide and consume an interface. To see the connection between your two applications, first integrate them in the VM shell:
+To see how a relation connects two applications through their endpoints, first integrate MongoDB and Data Integrator in the VM shell:
 
 ```{terminal}
 :copy:
@@ -270,7 +270,7 @@ The **Integrations** tab shows which applications provide and consume an interfa
 juju integrate -m dashboard-lab:dashboard-demo mongodb-k8s:database data-integrator:mongodb
 ```
 
-In the browser, open `dashboard-demo` and select **Integrations**. Check that the MongoDB and Data Integrator endpoints are connected. Return to **Applications** and wait for both rows to show **running**. While MongoDB starts, Data Integrator may still be blocked waiting for relation data. If the Dashboard still shows the old integration list or workload status, reload the page and sign in again if prompted.
+In the browser, open `dashboard-demo` and select **Integrations**. Check that the MongoDB and Data Integrator relation endpoints are connected. Return to **Applications** and wait for both rows to show **running**. While MongoDB starts, Data Integrator may still be blocked waiting for relation data. If the Dashboard still shows the old list of relations or workload status, reload the page and sign in again if prompted.
 
 ## Track a charm action
 
@@ -284,7 +284,7 @@ In the browser, open `dashboard-demo` and select **Integrations**. Check that th
 A charm action asks Juju to run an operation on a unit. The Dashboard lets you send the request and check whether it completed.
 
 1. Open `data-integrator` from the model's **Applications** tab. Select the checkbox for `data-integrator/0`, then select **Run action**.
-2. Choose `get-credentials`, select **Run action** again, then **Confirm**. This asks the charm for the credentials issued through the integration.
+2. Choose `get-credentials`, select **Run action** again, then **Confirm**. This asks the charm for the credentials issued through the database relation.
 3. Open **Action Logs** in `dashboard-demo`. Find the `get-credentials` operation and check that the task for `data-integrator/0` completes. If the operation is missing or still appears to be running, switch to **Applications** and back to **Action Logs** to load the latest result. The action result can contain generated credentials: leave the output collapsed or inspect it privately. Do not copy it into a shared log or screenshot.
 
 You used the Dashboard to move from controller inventory to a model, an application, a unit, and the result of a Juju operation. The task status in **Action Logs**, not the confirmation dialog, tells you whether the controller completed the request.

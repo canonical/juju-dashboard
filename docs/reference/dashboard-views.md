@@ -20,7 +20,7 @@ Use **Search and filter** to narrow the list by cloud, owner, region, credential
 | --- | --- |
 | **Applications** | The default tab. Select an application to inspect its units and their statuses. Select a unit for its details. |
 | **Machines** | Machines in the selected machine model. This tab depends on the selected model, not on whether the Dashboard itself runs on a machine or on Kubernetes. |
-| **Integrations** | Ordinary integrations. The offered and consumed tables display only when the model also has ordinary integrations; do not use this tab as a complete offer inventory. |
+| **Integrations** | Relations between applications. The offered and consumed tables display only when the model also has ordinary relations; do not use this tab as a complete offer inventory. |
 | **Action Logs** or **Logs** | Charm action task results and returned output. With audit access on JAAS, **Logs** also has an **Audit logs** view. |
 | **Secrets** | Model secrets, when listing is available. Being able to list secrets does not imply you can add or manage them. |
 
