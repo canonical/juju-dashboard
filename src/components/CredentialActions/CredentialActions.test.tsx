@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { RemoveCredentialDialogLabel } from "components/RemoveCredentialDialog";
@@ -60,6 +60,57 @@ describe("CredentialActions", () => {
     expect(
       screen.queryByRole("menuitem", { name: Label.REMOVE }),
     ).not.toBeInTheDocument();
+  });
+
+  it("clears the previous removal of the credential and its models when opened", async () => {
+    const state = rootStateFactory.build({
+      general: generalStateFactory.build({
+        config: configFactory.build({
+          controllerAPIEndpoint: "wss://example.com:17070/api",
+        }),
+      }),
+    });
+    const [store, actions] = createStore(state, { trackActions: true });
+    renderComponent(
+      <CredentialActions credentialTag={TAG} credentialName={NAME} />,
+      { state, store },
+    );
+    await userEvent.click(screen.getByRole("button", { name: Label.TOGGLE }));
+    await userEvent.click(screen.getByRole("menuitem", { name: Label.REMOVE }));
+    const clearAction = jujuActions.clearRemoveCredentialWithModels({
+      credentialTag: TAG,
+      wsControllerURL: "wss://example.com:17070/api",
+    });
+    expect(
+      actions.find((action) => action.type === clearAction.type),
+    ).toMatchObject(clearAction);
+  });
+
+  it("keeps the dialog locked when reopened while the models are being removed", async () => {
+    const state = rootStateFactory.build({
+      general: generalStateFactory.build({
+        config: configFactory.build({
+          controllerAPIEndpoint: "wss://example.com:17070/api",
+        }),
+      }),
+    });
+    state.juju.removeCredentialWithModels[TAG] = {
+      running: true,
+      outcome: null,
+    };
+    renderComponent(
+      <CredentialActions credentialTag={TAG} credentialName={NAME} />,
+      { state },
+    );
+    await userEvent.click(screen.getByRole("button", { name: Label.TOGGLE }));
+    await userEvent.click(screen.getByRole("menuitem", { name: Label.REMOVE }));
+    expect(
+      within(
+        screen.getByRole("dialog", {
+          name: `${RemoveCredentialDialogLabel.TITLE} ${NAME}`,
+        }),
+      ).getByRole("textbox"),
+    ).toBeDisabled();
   });
 
   it("clears the modelsSelectedForDestruction state when opened", async () => {

@@ -1,5 +1,5 @@
 import { Label as ActionButtonLabel } from "@canonical/react-components/dist/components/ActionButton/ActionButton";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ToastCardTestId } from "components/ToastCard";
@@ -213,6 +213,92 @@ describe("RemoveCredentialDialog", () => {
         },
       },
     });
+    renderComponent(
+      <RemoveCredentialDialog
+        credentialTag={TAG}
+        credentialName={NAME}
+        closePortal={vi.fn()}
+      />,
+      { state },
+    );
+    expect(
+      within(screen.getByRole("dialog", { name: TITLE })).getByRole(
+        "radiogroup",
+        { name: Label.PICK_OPTION },
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the dialog for the models when their count drops to 0 mid-run", () => {
+    state.juju.credentialContents = credentialContentsStateFactory.build({
+      contents: {
+        [TAG]: {
+          result: {
+            content: { "auth-type": "access-key", cloud: "aws", name: NAME },
+            models: [{ model: "model1", access: "admin" }],
+          },
+        },
+      },
+    });
+    state.juju.removeCredentialWithModels[TAG] = {
+      running: true,
+      outcome: null,
+    };
+    const store = createStore(state);
+    const closePortal = vi.fn();
+    renderComponent(
+      <RemoveCredentialDialog
+        credentialTag={TAG}
+        credentialName={NAME}
+        closePortal={closePortal}
+      />,
+      { state, store },
+    );
+    // The contents refresh once the model is gone.
+    act(() => {
+      store.dispatch(
+        jujuActions.updateCredentialContents({
+          update: {
+            data: {
+              [TAG]: {
+                result: {
+                  content: {
+                    "auth-type": "access-key",
+                    cloud: "aws",
+                    name: NAME,
+                  },
+                  models: [],
+                },
+              },
+            },
+          },
+        }),
+      );
+    });
+    expect(
+      within(screen.getByRole("dialog", { name: TITLE })).getByRole(
+        "radiogroup",
+        { name: Label.PICK_OPTION },
+      ),
+    ).toBeInTheDocument();
+    // The run removes the credential.
+    act(() => {
+      store.dispatch(
+        jujuActions.setRemoveCredentialWithModelsOutcome({
+          credentialTag: TAG,
+          outcome: { result: {} },
+          wsControllerURL: WS_CONTROLLER_URL,
+        }),
+      );
+    });
+    expect(closePortal).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the dialog for the models when a run ends with their count at 0", () => {
+    state.juju.removeCredentialWithModels[TAG] = {
+      running: false,
+      outcome: { error: { message: "still in use", source: null } },
+    };
     renderComponent(
       <RemoveCredentialDialog
         credentialTag={TAG}
