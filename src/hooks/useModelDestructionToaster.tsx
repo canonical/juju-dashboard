@@ -23,7 +23,7 @@ export default function useModelDestructionToaster(): void {
     Object.entries(destructionState).forEach(
       ([modelUUID, destructionStatus]) => {
         // Check if the destruction is in a loading state.
-        // Bulk destructions fire their own grouped toasts via the model-poller.
+        // Bulk destructions fire their own grouped toasts via the destroy-model process.
         if (destructionStatus.loading && destructionStatus.totalCount === 1) {
           // Handle an initiated destruction
           const toastId = `destroy-loading-${modelUUID}`;
