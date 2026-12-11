@@ -1,6 +1,7 @@
 import {
   Button,
   ContextualMenu,
+  EmptyState,
   Icon,
   Notification as ReactNotification,
   SearchAndFilter,
@@ -221,14 +222,16 @@ export default function Models(): JSX.Element {
     return <LoadingSpinner />;
   } else if (!hasSomeModels) {
     content = (
-      <div className="models">
-        <h3>{Label.NOT_FOUND}</h3>
-        <p>
+      <EmptyState
+        title={Label.NOT_FOUND}
+        image={<img src="https://assets.ubuntu.com/v1/b45bdc41-model.svg" />}
+      >
+        <p className="u-no-margin--bottom u-sv1--top">
           Learn about <a href={externalURLs.addModel}>adding models</a> or{" "}
           <a href={externalURLs.modelAccess}>granting access</a> to existing
           models.
         </p>
-      </div>
+      </EmptyState>
     );
   } else {
     content = (
@@ -359,9 +362,7 @@ export default function Models(): JSX.Element {
       contentClassName="models__content"
       title={
         <div className="models__header">
-          <span className="u-show--large">
-            {modelCount} {pluralize(modelCount, "model")}
-          </span>
+          <span className="u-show--large">{Label.TITLE}</span>
           <span>
             {reviewAndDestroyTooltip ? (
               <Tooltip

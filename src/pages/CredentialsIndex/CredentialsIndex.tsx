@@ -1,11 +1,13 @@
 import {
   Button,
+  EmptyState,
   Icon,
   Notification as ReactNotification,
   SearchAndFilter,
   Tooltip,
 } from "@canonical/react-components";
 import type { SearchAndFilterChip } from "@canonical/react-components/dist/components/SearchAndFilter/types";
+import classNames from "classnames";
 import fastDeepEqual from "fast-deep-equal/es6";
 import type { JSX, ReactNode } from "react";
 import { useEffect } from "react";
@@ -24,7 +26,6 @@ import {
   getCredentialsWithContents,
   getCredentialTags,
 } from "store/juju/selectors";
-import { pluralize } from "store/juju/utils/models";
 import credentialContentsMiddleware from "store/middleware/source/credential-contents";
 import userCredentialsMiddleware from "store/middleware/source/user-credentials";
 import { useAppDispatch, useAppSelector } from "store/store";
@@ -132,12 +133,12 @@ export default function Credentials(): JSX.Element {
 
   return (
     <MainContent
-      contentClassName="u-no-padding--top credentials__content-wrapper"
+      contentClassName={classNames("u-no-padding--top", {
+        "credentials__content-wrapper": credentialCount > 0,
+      })}
       title={
         <div className="credentials__header">
-          <span className="u-show--large">
-            {credentialCount} {pluralize(credentialCount, "credential")}
-          </span>
+          <span className="u-show--large">{Label.TITLE}</span>
           {!hasClouds ? (
             <Tooltip message={Label.NO_CLOUDS} position="btm-right">
               {addCredentialButton}
@@ -165,20 +166,24 @@ export default function Credentials(): JSX.Element {
         </ReactNotification>
       ) : null}
       {credentialsLoaded ? (
-        <div className="credentials__content">
+        <>
           {credentialCount === 0 ? (
-            <div>
-              <h3>{Label.NOT_FOUND}</h3>
-              <p>
+            <EmptyState
+              title={Label.NOT_FOUND}
+              image={
+                <img src="https://assets.ubuntu.com/v1/fa22227d-security_3.svg" />
+              }
+            >
+              <p className="u-no-margin--bottom u-sv1--top">
                 Learn about{" "}
                 <a href={externalURLs.cliHelpCommand("add-credential")}>
                   adding credentials
                 </a>
                 .
               </p>
-            </div>
+            </EmptyState>
           ) : (
-            <>
+            <div className="credentials__content">
               <SearchAndFilter
                 filterPanelData={[
                   {
@@ -221,9 +226,9 @@ export default function Credentials(): JSX.Element {
               <div className="u-sv3--top">
                 <CredentialsTable filters={filters} />
               </div>
-            </>
+            </div>
           )}
-        </div>
+        </>
       ) : null}
     </MainContent>
   );

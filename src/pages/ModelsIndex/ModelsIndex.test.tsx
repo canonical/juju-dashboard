@@ -113,7 +113,7 @@ describe("Models Index page", () => {
 
   it("renders without crashing", () => {
     renderComponent(<ModelsIndex />, { state });
-    expect(screen.getByText(/3 models/)).toBeInTheDocument();
+    expect(screen.getByText(Label.TITLE)).toBeInTheDocument();
     expect(screen.getAllByRole("table")).toHaveLength(1);
     expect(document.querySelector(".chip-group")).toBeInTheDocument();
   });
@@ -129,9 +129,7 @@ describe("Models Index page", () => {
   it("displays a message if there are no models", () => {
     state.juju.models = {};
     renderComponent(<ModelsIndex />, { state });
-    expect(
-      screen.getByRole("heading", { name: Label.NOT_FOUND }),
-    ).toBeInTheDocument();
+    expect(screen.getByText(Label.NOT_FOUND)).toBeInTheDocument();
   });
 
   it("displays correct grouping view", async () => {
@@ -229,7 +227,7 @@ describe("Models Index page", () => {
     state.juju.modelsError = "Oops!";
     renderComponent(<ModelsIndex />, { state });
     expect(screen.getByText(/Oops!/)).toBeInTheDocument();
-    expect(screen.getByText(/3 models/)).toBeInTheDocument();
+    expect(screen.getByText(Label.TITLE)).toBeInTheDocument();
     expect(screen.getAllByRole("table")).toHaveLength(1);
   });
 
