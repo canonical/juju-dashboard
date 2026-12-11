@@ -9,8 +9,8 @@ import { useDispatch } from "react-redux";
 
 import useModelDestructionData from "hooks/useModelDestructionData";
 import { getWSControllerURL } from "store/general/selectors";
-import { actions as jujuActions } from "store/juju";
 import { getSelectedModelsForDestruction } from "store/juju/selectors";
+import { destroyModels } from "store/middleware/process";
 import { useAppSelector } from "store/store";
 import { testId } from "testing/utils";
 import filterBoolean from "utils/filterBoolean";
@@ -115,7 +115,7 @@ export default function BulkDestroyModelDialog({
   const handleConfirm = (): void => {
     if (wsControllerURL) {
       dispatch(
-        jujuActions.destroyModels({
+        destroyModels.run({
           models: selectedModels
             .filter(({ skipped }) => !skipped)
             .map(({ modelUUID, modelName }) => ({

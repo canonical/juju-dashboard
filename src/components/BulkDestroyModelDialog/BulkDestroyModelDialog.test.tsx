@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { actions as jujuActions } from "store/juju";
+import { destroyModels } from "store/middleware/process";
 import type { RootState } from "store/store";
 import { configFactory, generalStateFactory } from "testing/factories/general";
 import {
@@ -233,7 +233,7 @@ describe("BulkDestroyModelDialog", () => {
       { state, store },
     );
 
-    const destroyModelsAction = jujuActions.destroyModels({
+    const destroyModelsAction = destroyModels.run({
       models: [
         {
           "model-tag": "model-abc123",
