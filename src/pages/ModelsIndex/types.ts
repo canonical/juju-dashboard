@@ -1,4 +1,5 @@
 export enum Label {
+  TITLE = "Models",
   NOT_FOUND = "No models found",
   DESTROY_MODEL = "Destroy model",
   GROUP_BY = "Group by",
