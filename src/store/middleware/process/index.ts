@@ -5,6 +5,7 @@ import {
   removeCredentialProcess,
 } from "./credential";
 import createMiddleware from "./middleware";
+import { destroyModelsProcess } from "./model-destroy";
 import { upgradeModelProcess, upgradeToProcess } from "./model-upgrade";
 import type { Process } from "./types";
 
@@ -14,6 +15,7 @@ export type { ProcessOutcome, ProcessActions, Process } from "./types";
 export const disableCommand = disableCommandProcess.actions;
 export const upgradeTo = upgradeToProcess.actions;
 export const upgradeModel = upgradeModelProcess.actions;
+export const destroyModels = destroyModelsProcess.actions;
 export const removeCredential = removeCredentialProcess.actions;
 export const addCredential = addCredentialProcess.actions;
 export const changeModelCredential = changeModelCredentialProcess.actions;
@@ -26,4 +28,5 @@ export default createMiddleware([
   removeCredentialProcess as Process<unknown>,
   addCredentialProcess as Process<unknown>,
   changeModelCredentialProcess as Process<unknown>,
+  destroyModelsProcess as Process<unknown>,
 ]);

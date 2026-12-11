@@ -322,6 +322,27 @@ const slice = createSlice({
     clearControllerData: (state) => {
       state.controllers = {};
     },
+    setDestroyModels: (
+      state,
+      action: PayloadAction<
+        {
+          models: ModelDestructionParams[];
+          cliTriggered?: boolean;
+        } & WsControllerURLParam
+      >,
+    ) => {
+      action.payload.models.forEach(
+        ({ modelUUID, modelName }) =>
+          (state.destroyModel[modelUUID] = {
+            loading: false,
+            errors: null,
+            loaded: false,
+            modelName,
+            totalCount: action.payload.models.length,
+          }),
+      );
+    },
+    // TODO: Remove this once setDestroyModels is used exclusively.
     destroyModels: (
       state,
       action: PayloadAction<
