@@ -1,1 +1,4 @@
-export { default as destroyModelsProcess } from "./destroy-models";
+export {
+  default as destroyModelsProcess,
+  handleDestroyFailure,
+} from "./destroy-models";

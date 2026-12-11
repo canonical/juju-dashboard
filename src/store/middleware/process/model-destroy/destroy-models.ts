@@ -42,6 +42,43 @@ export type DestroyStatus =
   | { type: "toast"; message: string; severity: ToastSeverity };
 
 /**
+ * Report that destroying the models failed, so that the models seeded in the destruction state
+ * are never left waiting.
+ *
+ * @param models The models that were being destroyed.
+ * @param cliTriggered Whether the destruction was started from the CLI.
+ * @returns The models that should be cleared from the destruction state. A single model is left
+ * for the destruction toaster to clear once it has displayed the error.
+ */
+export function* handleDestroyFailure(
+  error: unknown,
+  models: ModelDestructionParams[],
+  cliTriggered = false,
+): Generator<DestroyStatus, string[], void> {
+  logger.error("Could not destroy model", error);
+  if (cliTriggered) {
+    // The dashboard didn't start this destruction so don't report it as failed. The models are
+    // only cleared, and are picked up again while they're still being destroyed.
+    return models.map(({ modelUUID }) => modelUUID);
+  }
+  // A single model's error is displayed (and cleared) by the destruction toaster. For bulk
+  // destructions report a single toast and clear the models from the state.
+  if (models.length === 1) {
+    yield {
+      type: "errors",
+      errors: [[models[0].modelUUID, Label.ERROR_DESTROY]],
+    };
+    return [];
+  }
+  yield {
+    type: "toast",
+    message: `${Label.ERROR_DESTROY}. Failed to destroy ${models.length} models.`,
+    severity: NotificationSeverity.NEGATIVE,
+  };
+  return models.map(({ modelUUID }) => modelUUID);
+}
+
+/**
  * Destroy the models (unless the destruction was started elsewhere) and wait for them to be gone.
  * Throws if the models can't be destroyed or checked.
  *
@@ -215,27 +252,7 @@ export default createProcess<Payload, DestroyStatus, string[]>(
         cliTriggered,
       );
     } catch (error) {
-      logger.error("Could not destroy model", error);
-      if (cliTriggered) {
-        // The dashboard didn't start this destruction so don't report it as failed. The models
-        // are only cleared, and are picked up again while they're still being destroyed.
-        return models.map(({ modelUUID }) => modelUUID);
-      }
-      // A single model's error is displayed (and cleared) by the destruction toaster. For bulk
-      // destructions report a single toast and clear the models from the state.
-      if (models.length === 1) {
-        yield {
-          type: "errors",
-          errors: [[models[0].modelUUID, Label.ERROR_DESTROY]],
-        };
-        return [];
-      }
-      yield {
-        type: "toast",
-        message: `${Label.ERROR_DESTROY}. Failed to destroy ${models.length} models.`,
-        severity: NotificationSeverity.NEGATIVE,
-      };
-      return models.map(({ modelUUID }) => modelUUID);
+      return yield* handleDestroyFailure(error, models, cliTriggered);
     }
   },
   processActions,

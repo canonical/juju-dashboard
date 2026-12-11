@@ -12,6 +12,7 @@ import { logger } from "utils/logger";
 import type { Payload } from "./destroy-models";
 import {
   default as destroyModelsProcess,
+  handleDestroyFailure,
   Label,
   processActions,
   runDestroyModels,
@@ -211,6 +212,82 @@ describe("runDestroyModels", () => {
     await progress.next(); // Loading
     await expect(progress.next()).rejects.toThrowError("boom");
     expect(modelInfoMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("handleDestroyFailure", () => {
+  let abc123: ModelDestructionParams;
+  let def456: ModelDestructionParams;
+
+  beforeEach(() => {
+    abc123 = modelDestructionParamsFactory.build({
+      "model-tag": "model-abc123",
+      modelUUID: "abc123",
+      modelName: "model-abc123",
+    });
+    def456 = modelDestructionParamsFactory.build({
+      "model-tag": "model-def456",
+      modelUUID: "def456",
+      modelName: "model-def456",
+    });
+    vi.spyOn(logger, "error").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("logs and reports the error for a single model, leaving it to the toaster", ({
+    expect,
+  }) => {
+    expect.assertions(3);
+    const error = new Error("boom");
+    const progress = handleDestroyFailure(error, [abc123]);
+
+    expect(progress.next()).toEqual({
+      done: false,
+      value: { type: "errors", errors: [["abc123", Label.ERROR_DESTROY]] },
+    });
+    expect(progress.next()).toEqual({
+      done: true,
+      value: [],
+    });
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+      "Could not destroy model",
+      error,
+    );
+  });
+
+  it("shows a single toast and clears all the models for a bulk destruction", ({
+    expect,
+  }) => {
+    expect.assertions(2);
+    const progress = handleDestroyFailure(new Error("boom"), [abc123, def456]);
+
+    expect(progress.next()).toEqual({
+      done: false,
+      value: {
+        type: "toast",
+        message: `${Label.ERROR_DESTROY}. Failed to destroy 2 models.`,
+        severity: "negative",
+      },
+    });
+    expect(progress.next()).toEqual({
+      done: true,
+      value: ["abc123", "def456"],
+    });
+  });
+
+  it("only clears the models when the destruction was started from the CLI", ({
+    expect,
+  }) => {
+    expect.assertions(1);
+    const progress = handleDestroyFailure(new Error("boom"), [abc123], true);
+
+    expect(progress.next()).toEqual({
+      done: true,
+      value: ["abc123"],
+    });
   });
 });
 
