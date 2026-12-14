@@ -39,6 +39,8 @@ $color-navigation-background: $color-brand;
 
 // Include additional icons
 @include vf-p-icon-applications;
+@include vf-p-icon-arrow-right;
+@include vf-p-icon-arrow-up;
 @include vf-p-icon-back-to-top;
 @include vf-p-icon-controllers;
 @include vf-p-icon-filter;
@@ -89,6 +91,7 @@ $color-navigation-background: $color-brand;
 @import "../components/PrimaryNav/primary-nav";
 @import "../components/RadioInputBox/radio-input-box";
 @import "../components/RemoveCredentialDialog/remove-credential-dialog";
+@import "../components/RemoveCredentialDialog/RemoveCredentialWithModelsDialog/ReplaceCredentialTable/replace-credential-table";
 @import "../components/SecondaryNavigation/secondary-navigation";
 @import "../components/ShareCard/share-card";
 @import "../components/ToastCard/toast-card";
