@@ -374,6 +374,11 @@ describe("CredentialsIndex", () => {
       });
       // Opening the review panel keeps the dialog open.
       await userEvent.click(
+        within(dialog).getByRole("radio", {
+          name: RemoveCredentialDialogLabel.DELETE_MODELS_AND_CREDENTIAL,
+        }),
+      );
+      await userEvent.click(
         within(dialog).getByRole("button", { name: "Review 1 model" }),
       );
       expect(router.state.location.search).toBe(reviewSearch);
