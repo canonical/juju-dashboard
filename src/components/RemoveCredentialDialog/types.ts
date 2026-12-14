@@ -8,6 +8,8 @@ export enum Label {
   PICK_OPTION = "Pick one of the options to continue:",
   SET_NEW_CREDENTIAL = "Set new credential for models",
   DELETE_MODELS_AND_CREDENTIAL = "Delete models and credential",
+  USE_SAME_CREDENTIAL = "Use same credential for all models",
+  CHANGE_FAILED = "Not all models were moved to the new credential, so the credential was not removed:",
   SELECT_CREDENTIAL = "Select credential",
   MODEL_NAME = "Model name",
   CURRENT_CREDENTIAL = "Current credential",
