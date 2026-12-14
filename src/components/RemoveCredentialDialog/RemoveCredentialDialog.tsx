@@ -13,6 +13,7 @@ import {
   getCredentialContentsState,
   getRemoveCredential,
   getRemoveCredentialWithModels,
+  getReplaceCredential,
 } from "store/juju/selectors";
 import { removeCredential } from "store/middleware/process";
 import userCredentialsMiddleware from "store/middleware/source/user-credentials";
@@ -41,6 +42,9 @@ export default function RemoveCredentialDialog({
   );
   const withModels = useAppSelector((state) =>
     getRemoveCredentialWithModels(state, credentialTag),
+  );
+  const replace = useAppSelector((state) =>
+    getReplaceCredential(state, credentialTag),
   );
   const { contents } = useAppSelector(getCredentialContentsState);
   const modelCount = contents[credentialTag]?.result?.models?.length;
@@ -78,8 +82,15 @@ export default function RemoveCredentialDialog({
     dispatch(removeCredential.run({ wsControllerURL, credentialTag }));
   };
 
-  // A run destroys the models, so keep its dialog after the count drops to 0.
-  return modelCount || withModels.running || withModels.outcome ? (
+  // A run destroys or moves the models, so keep its dialog after the count
+  // drops to 0.
+  const runStarted =
+    withModels.running ||
+    !!withModels.outcome ||
+    replace.running ||
+    !!replace.outcome;
+
+  return modelCount || runStarted ? (
     <RemoveCredentialWithModelsDialog
       credentialTag={credentialTag}
       credentialName={credentialName}

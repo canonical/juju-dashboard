@@ -6,7 +6,7 @@ import {
   RadioInput,
 } from "@canonical/react-components";
 import type { JSX } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { shallowEqual } from "react-redux";
 
 import useModelDestructionData from "hooks/useModelDestructionData";
@@ -19,19 +19,28 @@ import {
   getCloudTags,
   getCredentialContentsState,
   getDestructionState,
+  getCredentialsLoaded,
+  getCredentialsWithContents,
   getModelData,
   getModelList,
   getModelsByCredential,
   getRemoveCredentialWithModels,
+  getReplaceCredential,
   getSelectedModelsForDestruction,
 } from "store/juju/selectors";
 import { DestroyBlockedReason } from "store/juju/types";
-import { getDestroyBlockedReason, pluralize } from "store/juju/utils/models";
+import {
+  extractCredentialName,
+  getDestroyBlockedReason,
+  pluralize,
+} from "store/juju/utils/models";
 import { removeCredentialWithModels } from "store/middleware/process";
 import { useAppDispatch, useAppSelector } from "store/store";
 import { formatBulkDestructionData } from "utils/formatBulkDestructionData";
 
 import { Label } from "../types";
+
+import SetNewCredential from "./SetNewCredential";
 
 const blockedReasons: Record<DestroyBlockedReason, string> = {
   [DestroyBlockedReason.IS_CONTROLLER]:
@@ -79,7 +88,20 @@ export default function RemoveCredentialWithModelsDialog({
     credentialTag: null,
   });
   const [confirmInput, setConfirmInput] = useState("");
-  const [option, setOption] = useState<"delete-models" | null>(null);
+  const [option, setOption] = useState<
+    "delete-models" | "set-new-credential" | null
+  >(null);
+  // Whether the set new credential form has a credential for every model.
+  const [canReplace, setCanReplace] = useState(false);
+  const formId = useId();
+  const { cloud } = extractCredentialName(credentialTag);
+  const otherCredentials = useAppSelector(getCredentialsWithContents).filter(
+    (row) => row.cloud === cloud && row.credential !== credentialTag,
+  );
+  const credentialsLoaded = useAppSelector(getCredentialsLoaded);
+  const replace = useAppSelector((state) =>
+    getReplaceCredential(state, credentialTag),
+  );
   const reviewOpen =
     panelQs.panel === "destroy-models" &&
     panelQs.credentialTag === credentialTag;
@@ -128,14 +150,27 @@ export default function RemoveCredentialWithModelsDialog({
   );
   const started = running || destroying || !!outcome;
   const canRetry = !running && !destroying && !!outcome && !succeeded;
-  // A removal that is already running was started from the delete option.
-  const selectedOption = started ? "delete-models" : option;
+  const replaceStarted = replace.running || !!replace.outcome;
+  // A run that has started keeps the option it was started from.
+  let selectedOption = option;
+  if (started) {
+    selectedOption = "delete-models";
+  } else if (replaceStarted) {
+    selectedOption = "set-new-credential";
+  }
   const canSubmit =
     !started &&
     models.length === modelCount &&
     blockedModels.length === 0 &&
     allReviewed &&
     isConfirmValid;
+  const canSetNewCredential =
+    canReplace && canReview && blockedModels.length === 0;
+  const noOtherCredentials = credentialsLoaded && otherCredentials.length === 0;
+  const replaceSucceeded =
+    !!replace.outcome &&
+    "result" in replace.outcome &&
+    !Object.keys(replace.outcome.result).length;
   // The selection is cleared once the models are being destroyed, and every
   // model had to be reviewed to start.
   const reviewedCount = started ? modelCount : reviewed.length;
@@ -145,10 +180,10 @@ export default function RemoveCredentialWithModelsDialog({
   useSyncModelsCanConfigure(models.map(({ modelUUID }) => modelUUID));
 
   useEffect(() => {
-    if (succeeded) {
+    if (succeeded || replaceSucceeded) {
       closePortal();
     }
-  }, [succeeded, closePortal]);
+  }, [succeeded, replaceSucceeded, closePortal]);
 
   const handleReview = (): void => {
     if (!wsControllerURL) {
@@ -222,6 +257,22 @@ export default function RemoveCredentialWithModelsDialog({
     startRemoval(models.filter(({ modelUUID }) => modelUUID in modelList));
   };
 
+  const handleConfirm = (): void => {
+    // Setting a new credential submits its own form instead.
+    if (canRetry) {
+      handleRetry();
+    } else if (selectedOption === "delete-models") {
+      handleRemoveWithModels();
+    }
+  };
+
+  let confirmButtonLabel: string = Label.REMOVE;
+  if (selectedOption === "delete-models") {
+    confirmButtonLabel = Label.REMOVE_WITH_MODELS;
+  } else if (selectedOption === "set-new-credential") {
+    confirmButtonLabel = Label.REPLACE_CREDENTIAL;
+  }
+
   return (
     <ConfirmationModal
       className="remove-credential-dialog prevent-panel-close"
@@ -231,15 +282,20 @@ export default function RemoveCredentialWithModelsDialog({
           {Label.TITLE} <b>{credentialName}</b>
         </>
       }
-      confirmButtonLabel={
-        selectedOption === "delete-models"
-          ? Label.REMOVE_WITH_MODELS
-          : Label.REMOVE
-      }
+      confirmButtonLabel={confirmButtonLabel}
       cancelButtonLabel={Label.CANCEL}
-      confirmButtonDisabled={!canSubmit && !canRetry}
-      confirmButtonLoading={started && !canRetry}
-      onConfirm={canRetry ? handleRetry : handleRemoveWithModels}
+      confirmButtonDisabled={
+        selectedOption === "set-new-credential"
+          ? !canSetNewCredential
+          : !canSubmit && !canRetry
+      }
+      confirmButtonLoading={(started && !canRetry) || replace.running}
+      confirmButtonProps={
+        selectedOption === "set-new-credential"
+          ? { form: formId, type: "submit" }
+          : {}
+      }
+      onConfirm={handleConfirm}
       close={handleClose}
     >
       {Object.keys(failedModels).length ? (
@@ -294,19 +350,36 @@ export default function RemoveCredentialWithModelsDialog({
           label={Label.SET_NEW_CREDENTIAL}
           name="remove-credential-option"
           value="set-new-credential"
-          disabled
+          checked={selectedOption === "set-new-credential"}
+          disabled={
+            !credentialsLoaded ||
+            noOtherCredentials ||
+            started ||
+            replaceStarted
+          }
+          onChange={() => {
+            setOption("set-new-credential");
+          }}
         />
         <RadioInput
           label={Label.DELETE_MODELS_AND_CREDENTIAL}
           name="remove-credential-option"
           value="delete-models"
           checked={selectedOption === "delete-models"}
-          disabled={started}
+          disabled={started || replaceStarted}
           onChange={() => {
             setOption("delete-models");
           }}
         />
       </div>
+      {selectedOption === "set-new-credential" ? (
+        <SetNewCredential
+          credentialTag={credentialTag}
+          credentialName={credentialName}
+          formId={formId}
+          onValidate={setCanReplace}
+        />
+      ) : null}
       {selectedOption === "delete-models" ? (
         <>
           <p>

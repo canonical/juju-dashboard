@@ -9,6 +9,7 @@ export enum Label {
   SET_NEW_CREDENTIAL = "Set new credential for models",
   DELETE_MODELS_AND_CREDENTIAL = "Delete models and credential",
   USE_SAME_CREDENTIAL = "Use same credential for all models",
+  REPLACE_CREDENTIAL = "Remove and replace credential",
   CHANGE_FAILED = "Not all models were moved to the new credential, so the credential was not removed:",
   SELECT_CREDENTIAL = "Select credential",
   MODEL_NAME = "Model name",

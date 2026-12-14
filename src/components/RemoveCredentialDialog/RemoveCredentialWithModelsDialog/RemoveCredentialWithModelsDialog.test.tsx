@@ -6,7 +6,10 @@ import { Label as DestroyModelsLabel } from "panels/DestroyModelsPanel/types";
 import Panels from "panels/Panels";
 import { actions as jujuActions } from "store/juju";
 import { DestroyBlockedReason } from "store/juju/types";
-import { removeCredentialWithModels } from "store/middleware/process";
+import {
+  removeCredentialWithModels,
+  replaceCredential,
+} from "store/middleware/process";
 import type { RootState } from "store/store";
 import {
   authUserInfoFactory,
@@ -16,11 +19,13 @@ import {
 import { modelStatusInfoFactory } from "testing/factories/juju/ClientV8";
 import { modelInfoFactory } from "testing/factories/juju/ModelManagerV11";
 import {
+  cloudInfoStateFactory,
   credentialContentsStateFactory,
   jujuStateFactory,
   modelDataFactory,
   modelListInfoFactory,
   modelSelectionParamsFactory,
+  userCredentialsStateFactory,
 } from "testing/factories/juju/juju";
 import { rootStateFactory } from "testing/factories/root";
 import { createStore, renderComponent } from "testing/utils";
@@ -455,6 +460,206 @@ describe("RemoveCredentialWithModelsDialog", () => {
     expect(deleteOption).toBeDisabled();
     expect(deleteOption).toBeChecked();
     expect(screen.getByText(Label.REVIEW_MODELS_STEP)).toBeInTheDocument();
+  });
+
+  describe("setting a new credential for the models", () => {
+    const OTHER_TAG = "cloudcred-aws_admin_other";
+    const THIRD_TAG = "cloudcred-aws_admin_third";
+
+    beforeEach(() => {
+      state.juju.cloudInfo = cloudInfoStateFactory.build({
+        clouds: { "cloud-aws": { type: "ec2" }, "cloud-gce": { type: "gce" } },
+      });
+      state.juju.userCredentials = userCredentialsStateFactory.build({
+        credentials: {
+          "cloud-aws": [TAG, OTHER_TAG, THIRD_TAG],
+          "cloud-gce": ["cloudcred-gce_admin_gce"],
+        },
+        loaded: true,
+      });
+    });
+
+    it("clears the previous outcome, then moves each model to the credential picked for it instead of destroying it", async () => {
+      state.juju.replaceCredential[TAG] = {
+        running: false,
+        outcome: { result: { abc123: "boom" } },
+      };
+      const [store, actions] = createStore(state, { trackActions: true });
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: "New credential for model1" }),
+      );
+      await userEvent.click(screen.getByRole("option", { name: "other" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "New credential for model2" }),
+      );
+      await userEvent.click(screen.getByRole("option", { name: "third" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: Label.REPLACE_CREDENTIAL }),
+      );
+      const runAction = replaceCredential.run({
+        wsControllerURL: WS_CONTROLLER_URL,
+        credentialTag: TAG,
+        credentialName: NAME,
+        cloudTags: ["cloud-aws", "cloud-gce"],
+        models: [
+          { modelUUID: "abc123", newCredentialTag: OTHER_TAG },
+          { modelUUID: "def456", newCredentialTag: THIRD_TAG },
+        ],
+      });
+      const clearIndex = actions.findIndex(
+        (action) => action.type === jujuActions.clearReplaceCredential.type,
+      );
+      const runIndex = actions.findIndex(
+        (action) => action.type === runAction.type,
+      );
+      expect(actions[clearIndex]).toMatchObject(
+        jujuActions.clearReplaceCredential({
+          credentialTag: TAG,
+          wsControllerURL: WS_CONTROLLER_URL,
+        }),
+      );
+      expect(actions[runIndex]).toMatchObject(runAction);
+      expect(clearIndex).toBeLessThan(runIndex);
+      expect(
+        actions.find(
+          (action) => action.type === removeCredentialWithModels.run.type,
+        ),
+      ).toBeUndefined();
+    });
+
+    it("enables replacing once a credential is picked for all, then moves every model to it", async () => {
+      const [store, actions] = createStore(state, { trackActions: true });
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      await userEvent.click(
+        screen.getByRole("radio", { name: Label.SET_NEW_CREDENTIAL }),
+      );
+      await userEvent.click(
+        screen.getByRole("switch", { name: Label.USE_SAME_CREDENTIAL }),
+      );
+      const replaceButton = screen.getByRole("button", {
+        name: Label.REPLACE_CREDENTIAL,
+      });
+      expect(replaceButton).toHaveAttribute("aria-disabled", "true");
+      await userEvent.click(
+        screen.getByRole("button", {
+          name: "New credential for model1",
+        }),
+      );
+      await userEvent.click(screen.getByRole("option", { name: "other" }));
+      await userEvent.click(replaceButton);
+      const runAction = replaceCredential.run({
+        wsControllerURL: WS_CONTROLLER_URL,
+        credentialTag: TAG,
+        credentialName: NAME,
+        cloudTags: ["cloud-aws", "cloud-gce"],
+        models: [
+          { modelUUID: "abc123", newCredentialTag: OTHER_TAG },
+          { modelUUID: "def456", newCredentialTag: OTHER_TAG },
+        ],
+      });
+      expect(
+        actions.find((action) => action.type === runAction.type),
+      ).toMatchObject(runAction);
+    });
+
+    it("keeps replacing disabled while a model can't be moved", async () => {
+      state.juju.modelData.def456.info = modelInfoFactory.build({
+        "cloud-credential-tag": TAG,
+        "is-controller": true,
+      });
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state },
+      );
+      await userEvent.click(
+        screen.getByRole("radio", { name: Label.SET_NEW_CREDENTIAL }),
+      );
+      // Give every model the same credential.
+      await userEvent.click(
+        screen.getByRole("switch", { name: Label.USE_SAME_CREDENTIAL }),
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: "New credential for model1" }),
+      );
+      await userEvent.click(screen.getByRole("option", { name: "other" }));
+      expect(
+        screen.getByRole("button", { name: Label.REPLACE_CREDENTIAL }),
+      ).toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("enables replacing only once every model's access has loaded", async () => {
+      state.juju.models.def456.canConfigure = undefined;
+      const store = createStore(state);
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={vi.fn()}
+        />,
+        { state, store },
+      );
+      await userEvent.click(
+        screen.getByRole("radio", { name: Label.SET_NEW_CREDENTIAL }),
+      );
+      // Give every model the same credential.
+      await userEvent.click(
+        screen.getByRole("switch", { name: Label.USE_SAME_CREDENTIAL }),
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: "New credential for model1" }),
+      );
+      await userEvent.click(screen.getByRole("option", { name: "other" }));
+      const replaceButton = screen.getByRole("button", {
+        name: Label.REPLACE_CREDENTIAL,
+      });
+      expect(replaceButton).toHaveAttribute("aria-disabled", "true");
+      act(() => {
+        store.dispatch(
+          jujuActions.setModelCanConfigure({
+            modelUUID: "def456",
+            canConfigure: true,
+            wsControllerURL: WS_CONTROLLER_URL,
+          }),
+        );
+      });
+      expect(replaceButton).not.toHaveAttribute("aria-disabled");
+    });
+
+    it("closes once the credential is replaced", () => {
+      state.juju.replaceCredential[TAG] = {
+        running: false,
+        outcome: { result: {} },
+      };
+      const closePortal = vi.fn();
+      renderComponent(
+        <RemoveCredentialWithModelsDialog
+          credentialTag={TAG}
+          credentialName={NAME}
+          closePortal={closePortal}
+        />,
+        { state },
+      );
+      expect(closePortal).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("removing the credential and its models", () => {
