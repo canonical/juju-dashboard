@@ -237,6 +237,13 @@ export type RemoveCredentialWithModelsState = Record<
   RemoveCredentialWithModelsEntry
 >;
 
+export type ReplaceCredentialEntry = {
+  running: boolean;
+  outcome: null | ProcessOutcome<FailedModels>;
+};
+
+export type ReplaceCredentialState = Record<string, ReplaceCredentialEntry>;
+
 export type AddCredentialEntry = {
   cloud: string;
   name: string;
@@ -315,5 +322,6 @@ export type JujuState = {
   removeCredential: RemoveCredentialState;
   changeModelCredential: ChangeModelCredentialState;
   removeCredentialWithModels: RemoveCredentialWithModelsState;
+  replaceCredential: ReplaceCredentialState;
   addCredentialState: AddCredentialState;
 };

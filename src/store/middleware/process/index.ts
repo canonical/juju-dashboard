@@ -4,6 +4,7 @@ import {
   changeModelCredentialProcess,
   removeCredentialProcess,
   removeCredentialWithModelsProcess,
+  replaceCredentialProcess,
 } from "./credential";
 import createMiddleware from "./middleware";
 import { destroyModelsProcess } from "./model-destroy";
@@ -22,6 +23,7 @@ export const addCredential = addCredentialProcess.actions;
 export const changeModelCredential = changeModelCredentialProcess.actions;
 export const removeCredentialWithModels =
   removeCredentialWithModelsProcess.actions;
+export const replaceCredential = replaceCredentialProcess.actions;
 
 // Construct the middleware with process handlers.
 export default createMiddleware([
@@ -33,4 +35,5 @@ export default createMiddleware([
   changeModelCredentialProcess as Process<unknown>,
   destroyModelsProcess as Process<unknown>,
   removeCredentialWithModelsProcess as Process<unknown>,
+  replaceCredentialProcess as Process<unknown>,
 ]);
