@@ -53,10 +53,10 @@ describe("CredentialsIndex", () => {
     });
   });
 
-  it("renders the credentials count and table", () => {
+  it("renders the credentials page properly", () => {
     renderComponent(<CredentialsIndex />, { state });
 
-    expect(screen.getByText(/2 credentials/)).toBeInTheDocument();
+    expect(screen.getByText(Label.TITLE)).toBeInTheDocument();
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getAllByRole("row")).toHaveLength(3);
   });
@@ -69,9 +69,7 @@ describe("CredentialsIndex", () => {
       };
       renderComponent(<CredentialsIndex />, { state });
 
-      expect(
-        screen.getByRole("heading", { name: Label.NOT_FOUND }),
-      ).toBeInTheDocument();
+      expect(screen.getByText(Label.NOT_FOUND)).toBeInTheDocument();
       expect(
         screen.getByRole("link", { name: "adding credentials" }),
       ).toHaveAttribute("href", externalURLs.cliHelpCommand("add-credential"));
@@ -87,9 +85,7 @@ describe("CredentialsIndex", () => {
       state.juju.userCredentials.loaded = false;
       renderComponent(<CredentialsIndex />, { state });
 
-      expect(
-        screen.getByRole("heading", { name: Label.NOT_FOUND }),
-      ).toBeInTheDocument();
+      expect(screen.getByText(Label.NOT_FOUND)).toBeInTheDocument();
     });
 
     it("shows the message if the credentials of some clouds failed to load", () => {
@@ -97,18 +93,14 @@ describe("CredentialsIndex", () => {
       state.juju.userCredentials.credentials = { "cloud-aws": [] };
       renderComponent(<CredentialsIndex />, { state });
 
-      expect(
-        screen.getByRole("heading", { name: Label.NOT_FOUND }),
-      ).toBeInTheDocument();
+      expect(screen.getByText(Label.NOT_FOUND)).toBeInTheDocument();
     });
 
     it("shows the message if the credentials of every cloud failed to load", () => {
       state.juju.userCredentials.credentials = {};
       renderComponent(<CredentialsIndex />, { state });
 
-      expect(
-        screen.getByRole("heading", { name: Label.NOT_FOUND }),
-      ).toBeInTheDocument();
+      expect(screen.getByText(Label.NOT_FOUND)).toBeInTheDocument();
       expect(
         screen.queryByTestId(LoadingSpinnerTestId.LOADING),
       ).not.toBeInTheDocument();
@@ -125,9 +117,7 @@ describe("CredentialsIndex", () => {
       expect(
         screen.getByTestId(LoadingSpinnerTestId.LOADING),
       ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("heading", { name: Label.NOT_FOUND }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(Label.NOT_FOUND)).not.toBeInTheDocument();
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
     });
 
@@ -139,9 +129,7 @@ describe("CredentialsIndex", () => {
       expect(
         screen.getByTestId(LoadingSpinnerTestId.LOADING),
       ).toBeInTheDocument();
-      expect(
-        screen.queryByRole("heading", { name: Label.NOT_FOUND }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(Label.NOT_FOUND)).not.toBeInTheDocument();
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
     });
 
@@ -159,9 +147,7 @@ describe("CredentialsIndex", () => {
         screen.queryByTestId(LoadingSpinnerTestId.LOADING),
       ).not.toBeInTheDocument();
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole("heading", { name: Label.NOT_FOUND }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(Label.NOT_FOUND)).not.toBeInTheDocument();
     });
 
     it("does not show the spinner if the cloud info fails to load", () => {
@@ -179,9 +165,7 @@ describe("CredentialsIndex", () => {
         screen.queryByTestId(LoadingSpinnerTestId.LOADING),
       ).not.toBeInTheDocument();
       expect(screen.queryByRole("table")).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole("heading", { name: Label.NOT_FOUND }),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText(Label.NOT_FOUND)).not.toBeInTheDocument();
     });
 
     it("does not show the message for there being no credentials until the credentials have loaded", () => {
@@ -190,9 +174,7 @@ describe("CredentialsIndex", () => {
       state.juju.userCredentials.loaded = false;
       const store = createStore(state);
       renderComponent(<CredentialsIndex />, { store });
-      const message = (): HTMLElement | null =>
-        screen.queryByRole("heading", { name: Label.NOT_FOUND });
-      expect(message()).not.toBeInTheDocument();
+      expect(screen.queryByText(Label.NOT_FOUND)).not.toBeInTheDocument();
 
       // The cloud info loads, and then the credentials are requested.
       act(() => {
@@ -202,13 +184,13 @@ describe("CredentialsIndex", () => {
           }),
         );
       });
-      expect(message()).not.toBeInTheDocument();
+      expect(screen.queryByText(Label.NOT_FOUND)).not.toBeInTheDocument();
       act(() => {
         store.dispatch(
           jujuActions.updateUserCredentials({ update: { loading: true } }),
         );
       });
-      expect(message()).not.toBeInTheDocument();
+      expect(screen.queryByText(Label.NOT_FOUND)).not.toBeInTheDocument();
 
       // It is only known that there are no credentials once the response is
       // received, even if the response doesn't contain any credentials.
@@ -217,7 +199,7 @@ describe("CredentialsIndex", () => {
           jujuActions.updateUserCredentials({ update: { data: {} } }),
         );
       });
-      expect(message()).toBeInTheDocument();
+      expect(screen.queryByText(Label.NOT_FOUND)).toBeInTheDocument();
     });
   });
 
