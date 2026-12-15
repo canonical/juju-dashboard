@@ -171,7 +171,10 @@ export default function Credentials(): JSX.Element {
             <EmptyState
               title={Label.NOT_FOUND}
               image={
-                <img src="https://assets.ubuntu.com/v1/fa22227d-security_3.svg" />
+                <img
+                  src="https://assets.ubuntu.com/v1/fa22227d-security_3.svg"
+                  alt=""
+                />
               }
             >
               <p className="u-no-margin--bottom u-sv1--top">

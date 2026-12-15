@@ -224,7 +224,9 @@ export default function Models(): JSX.Element {
     content = (
       <EmptyState
         title={Label.NOT_FOUND}
-        image={<img src="https://assets.ubuntu.com/v1/b45bdc41-model.svg" />}
+        image={
+          <img src="https://assets.ubuntu.com/v1/b45bdc41-model.svg" alt="" />
+        }
       >
         <p className="u-no-margin--bottom u-sv1--top">
           Learn about <a href={externalURLs.addModel}>adding models</a> or{" "}
