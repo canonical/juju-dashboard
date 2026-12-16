@@ -1,4 +1,4 @@
-import type { Mock, MockInstance } from "vitest";
+import type { Mock } from "vitest";
 
 import { createToast } from "store/app/actions";
 import { actions as jujuActions } from "store/juju";
@@ -293,7 +293,7 @@ describe("handleDestroyFailure", () => {
 
 describe("process", () => {
   let payload: Payload;
-  let dispatch: MockInstance;
+  let dispatch: Mock;
   let meta: Record<string, unknown>;
   let destroyModelsMock: Mock;
   let modelInfoMock: Mock;
@@ -338,7 +338,7 @@ describe("process", () => {
   });
 
   it("stores the outcome", async ({ expect }) => {
-    await destroyModelsProcess.start({ ...payload, meta }, dispatch as never);
+    await destroyModelsProcess.start({ ...payload, meta }, dispatch);
     expect(dispatch.mock.calls.map(([action]) => action)).toStrictEqual([
       jujuActions.setDestroyModels({ ...payload, cliTriggered: undefined }),
       createToast({
@@ -356,10 +356,7 @@ describe("process", () => {
 
   it("clears the models when the connection is missing", async ({ expect }) => {
     vi.spyOn(connectionUtil, "hasConnections").mockReturnValue(false);
-    await destroyModelsProcess.start(
-      { ...payload, meta: {} },
-      dispatch as never,
-    );
+    await destroyModelsProcess.start({ ...payload, meta: {} }, dispatch);
     expect(dispatch.mock.calls.map(([action]) => action)).toStrictEqual([
       jujuActions.setDestroyModels({ ...payload, cliTriggered: undefined }),
       createToast({
@@ -376,7 +373,7 @@ describe("process", () => {
 
   it("clears the models if the destroy request fails", async ({ expect }) => {
     destroyModelsMock.mockRejectedValue(new Error("boom"));
-    await destroyModelsProcess.start({ ...payload, meta }, dispatch as never);
+    await destroyModelsProcess.start({ ...payload, meta }, dispatch);
     expect(dispatch.mock.calls.map(([action]) => action)).toStrictEqual([
       jujuActions.setDestroyModels({ ...payload, cliTriggered: undefined }),
       createToast({
@@ -394,10 +391,7 @@ describe("process", () => {
   it("reports the error for a single model that fails", async ({ expect }) => {
     destroyModelsMock.mockRejectedValue(new Error("boom"));
     const models = payload.models.slice(0, 1);
-    await destroyModelsProcess.start(
-      { ...payload, models, meta },
-      dispatch as never,
-    );
+    await destroyModelsProcess.start({ ...payload, models, meta }, dispatch);
     // The toaster displays this error and then clears the model.
     expect(dispatch.mock.calls.map(([action]) => action)).toStrictEqual([
       jujuActions.setDestroyModels({
@@ -418,7 +412,7 @@ describe("process", () => {
 
   it("clears the models if checking them fails", async ({ expect }) => {
     modelInfoMock.mockRejectedValue(new Error("boom"));
-    await destroyModelsProcess.start({ ...payload, meta }, dispatch as never);
+    await destroyModelsProcess.start({ ...payload, meta }, dispatch);
     expect(dispatch.mock.calls.map(([action]) => action)).toStrictEqual([
       jujuActions.setDestroyModels({ ...payload, cliTriggered: undefined }),
       createToast({
@@ -444,7 +438,7 @@ describe("process", () => {
     const models = payload.models.slice(0, 1);
     await destroyModelsProcess.start(
       { ...payload, models, cliTriggered: true, meta },
-      dispatch as never,
+      dispatch,
     );
     expect(dispatch.mock.calls.map(([action]) => action)).toStrictEqual([
       jujuActions.setDestroyModels({ ...payload, models, cliTriggered: true }),

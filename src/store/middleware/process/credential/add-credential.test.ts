@@ -1,4 +1,4 @@
-import type { MockInstance } from "vitest";
+import type { Mock, MockInstance } from "vitest";
 
 import type { ConnectionWithFacades } from "juju/types";
 import { actions as jujuActions } from "store/juju";
@@ -99,7 +99,7 @@ describe("process", () => {
     ...params,
   };
   let addCredentials: MockInstance;
-  let dispatch: MockInstance;
+  let dispatch: Mock;
   let meta: Record<string, unknown>;
 
   beforeEach(() => {
@@ -122,7 +122,7 @@ describe("process", () => {
 
   it("stores the outcome", async ({ expect }) => {
     const { wsControllerURL } = payload;
-    await addCredentialProcess.start({ ...payload, meta }, dispatch as never);
+    await addCredentialProcess.start({ ...payload, meta }, dispatch);
     expect(dispatch.mock.calls.map(([action]) => action)).toStrictEqual([
       jujuActions.setAddCredentialRunning({
         wsControllerURL,
@@ -151,7 +151,7 @@ describe("process", () => {
       results: [{ error: { message: "already exists" } }],
     });
     const { wsControllerURL } = payload;
-    await addCredentialProcess.start({ ...payload, meta }, dispatch as never);
+    await addCredentialProcess.start({ ...payload, meta }, dispatch);
     expect(dispatch).toHaveBeenCalledWith(
       jujuActions.setAddCredentialOutcome({
         wsControllerURL,
@@ -176,10 +176,7 @@ describe("process", () => {
     vi.spyOn(connectionUtil, "hasConnections").mockReturnValue(false);
     vi.spyOn(logger, "error").mockImplementation(() => undefined);
     const { wsControllerURL } = payload;
-    await addCredentialProcess.start(
-      { ...payload, meta: {} },
-      dispatch as never,
-    );
+    await addCredentialProcess.start({ ...payload, meta: {} }, dispatch);
     expect(dispatch).toHaveBeenCalledWith(
       jujuActions.setAddCredentialOutcome({
         wsControllerURL,
@@ -198,7 +195,7 @@ describe("process", () => {
 
   it("logs the pending status", async ({ expect }) => {
     const debug = vi.spyOn(logger, "debug").mockImplementation(() => undefined);
-    await addCredentialProcess.start({ ...payload, meta }, dispatch as never);
+    await addCredentialProcess.start({ ...payload, meta }, dispatch);
     expect(debug).toHaveBeenCalledExactlyOnceWith(
       'Adding credential "my-cred" to aws: pending',
     );
