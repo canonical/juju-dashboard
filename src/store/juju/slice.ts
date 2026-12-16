@@ -39,6 +39,7 @@ import type {
   BlockEntry,
   ChangeModelCredentialEntry,
   RemoveCredentialEntry,
+  RemoveCredentialWithModelsEntry,
   ModelDestructionParams,
   ModelSelectionParams,
   CredentialContentsState,
@@ -182,6 +183,7 @@ const slice = createSlice({
     blockState: {},
     removeCredential: {},
     changeModelCredential: {},
+    removeCredentialWithModels: {},
     addCredentialState: {},
   } as JujuState,
   reducers: {
@@ -306,6 +308,7 @@ const slice = createSlice({
       state.blockState = {};
       state.removeCredential = {};
       state.changeModelCredential = {};
+      state.removeCredentialWithModels = {};
       state.addCredentialState = {};
     },
     setModelCanConfigure: (
@@ -1153,6 +1156,48 @@ const slice = createSlice({
       }
       state.changeModelCredential[action.payload.credentialTag].outcome =
         action.payload.outcome;
+    },
+    setRemoveCredentialWithModelsRunning: (
+      state,
+      action: PayloadAction<
+        {
+          credentialTag: string;
+          running: boolean;
+        } & WsControllerURLParam
+      >,
+    ) => {
+      if (!state.removeCredentialWithModels[action.payload.credentialTag]) {
+        state.removeCredentialWithModels[action.payload.credentialTag] = {
+          running: false,
+          outcome: null,
+        };
+      }
+      state.removeCredentialWithModels[action.payload.credentialTag].running =
+        action.payload.running;
+    },
+    setRemoveCredentialWithModelsOutcome: (
+      state,
+      action: PayloadAction<
+        {
+          credentialTag: string;
+          outcome: RemoveCredentialWithModelsEntry["outcome"];
+        } & WsControllerURLParam
+      >,
+    ) => {
+      if (!state.removeCredentialWithModels[action.payload.credentialTag]) {
+        state.removeCredentialWithModels[action.payload.credentialTag] = {
+          running: false,
+          outcome: null,
+        };
+      }
+      state.removeCredentialWithModels[action.payload.credentialTag].outcome =
+        action.payload.outcome;
+    },
+    clearRemoveCredentialWithModels: (
+      state,
+      action: PayloadAction<{ credentialTag: string } & WsControllerURLParam>,
+    ) => {
+      delete state.removeCredentialWithModels[action.payload.credentialTag];
     },
     setAddCredentialRunning: (
       state,
