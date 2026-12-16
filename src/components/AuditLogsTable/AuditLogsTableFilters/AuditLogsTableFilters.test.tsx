@@ -24,7 +24,7 @@ describe("AuditLogsTableFilters", () => {
       url: "/?user=eggman&model=test",
     });
     await userEvent.click(
-      screen.getAllByRole("button", { name: "Dismiss" })[0],
+      screen.getByRole("button", { name: "Dismiss user: eggman" }),
     );
     expect(router.state.location.search).toEqual("?model=test");
   });
