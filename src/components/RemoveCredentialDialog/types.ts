@@ -12,6 +12,10 @@ export enum Label {
   MODEL_NAME = "Model name",
   CURRENT_CREDENTIAL = "Current credential",
   NEW_CREDENTIAL = "New credential",
+  PAGINATION = "Pagination",
+  PAGE = "Page",
+  PREVIOUS_PAGE = "Previous page",
+  NEXT_PAGE = "Next page",
   MODELS_BLOCKED = "These models can't be destroyed, so the credential can't be removed:",
   DESTROY_FAILED = "Not all models were destroyed, so the credential was not removed:",
 }
