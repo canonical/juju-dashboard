@@ -113,6 +113,54 @@ describe("CredentialActions", () => {
     ).toBeDisabled();
   });
 
+  it("clears the previous replacement of the credential when opened", async () => {
+    const state = rootStateFactory.build({
+      general: generalStateFactory.build({
+        config: configFactory.build({
+          controllerAPIEndpoint: "wss://example.com:17070/api",
+        }),
+      }),
+    });
+    const [store, actions] = createStore(state, { trackActions: true });
+    renderComponent(
+      <CredentialActions credentialTag={TAG} credentialName={NAME} />,
+      { state, store },
+    );
+    await userEvent.click(screen.getByRole("button", { name: Label.TOGGLE }));
+    await userEvent.click(screen.getByRole("menuitem", { name: Label.REMOVE }));
+    const clearAction = jujuActions.clearReplaceCredential({
+      credentialTag: TAG,
+      wsControllerURL: "wss://example.com:17070/api",
+    });
+    expect(
+      actions.find((action) => action.type === clearAction.type),
+    ).toMatchObject(clearAction);
+  });
+
+  it("keeps the dialog locked when reopened while the credential is replaced", async () => {
+    const state = rootStateFactory.build({
+      general: generalStateFactory.build({
+        config: configFactory.build({
+          controllerAPIEndpoint: "wss://example.com:17070/api",
+        }),
+      }),
+    });
+    state.juju.replaceCredential[TAG] = { running: true, outcome: null };
+    renderComponent(
+      <CredentialActions credentialTag={TAG} credentialName={NAME} />,
+      { state },
+    );
+    await userEvent.click(screen.getByRole("button", { name: Label.TOGGLE }));
+    await userEvent.click(screen.getByRole("menuitem", { name: Label.REMOVE }));
+    expect(
+      within(
+        screen.getByRole("dialog", {
+          name: `${RemoveCredentialDialogLabel.TITLE} ${NAME}`,
+        }),
+      ).getByRole("switch"),
+    ).toBeDisabled();
+  });
+
   it("clears the modelsSelectedForDestruction state when opened", async () => {
     const state = rootStateFactory.build({
       juju: jujuStateFactory.build({

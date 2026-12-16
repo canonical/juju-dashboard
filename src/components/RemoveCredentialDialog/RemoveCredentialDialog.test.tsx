@@ -314,4 +314,87 @@ describe("RemoveCredentialDialog", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("keeps the dialog for the models when they are moved mid-run", () => {
+    state.juju.credentialContents = credentialContentsStateFactory.build({
+      contents: {
+        [TAG]: {
+          result: {
+            content: { "auth-type": "access-key", cloud: "aws", name: NAME },
+            models: [{ model: "model1", access: "admin" }],
+          },
+        },
+      },
+    });
+    state.juju.replaceCredential[TAG] = { running: true, outcome: null };
+    const store = createStore(state);
+    const closePortal = vi.fn();
+    renderComponent(
+      <RemoveCredentialDialog
+        credentialTag={TAG}
+        credentialName={NAME}
+        closePortal={closePortal}
+      />,
+      { state, store },
+    );
+    // The contents refresh once the model has moved.
+    act(() => {
+      store.dispatch(
+        jujuActions.updateCredentialContents({
+          update: {
+            data: {
+              [TAG]: {
+                result: {
+                  content: {
+                    "auth-type": "access-key",
+                    cloud: "aws",
+                    name: NAME,
+                  },
+                  models: [],
+                },
+              },
+            },
+          },
+        }),
+      );
+    });
+    expect(
+      within(screen.getByRole("dialog", { name: TITLE })).getByRole(
+        "radiogroup",
+        { name: Label.PICK_OPTION },
+      ),
+    ).toBeInTheDocument();
+    // The run replaces the credential.
+    act(() => {
+      store.dispatch(
+        jujuActions.setReplaceCredentialOutcome({
+          credentialTag: TAG,
+          outcome: { result: {} },
+          wsControllerURL: WS_CONTROLLER_URL,
+        }),
+      );
+    });
+    expect(closePortal).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the dialog for the models when a replacement ends with their count at 0", () => {
+    state.juju.replaceCredential[TAG] = {
+      running: false,
+      outcome: { error: { message: "still in use", source: null } },
+    };
+    renderComponent(
+      <RemoveCredentialDialog
+        credentialTag={TAG}
+        credentialName={NAME}
+        closePortal={vi.fn()}
+      />,
+      { state },
+    );
+    expect(
+      within(screen.getByRole("dialog", { name: TITLE })).getByRole(
+        "radiogroup",
+        { name: Label.PICK_OPTION },
+      ),
+    ).toBeInTheDocument();
+  });
 });

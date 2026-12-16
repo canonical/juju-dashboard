@@ -9,7 +9,10 @@ import type { FC } from "react";
 import RemoveCredentialDialog from "components/RemoveCredentialDialog";
 import { getWSControllerURL } from "store/general/selectors";
 import { actions as jujuActions } from "store/juju";
-import { getRemoveCredentialWithModels } from "store/juju/selectors";
+import {
+  getRemoveCredentialWithModels,
+  getReplaceCredential,
+} from "store/juju/selectors";
 import { useAppDispatch, useAppSelector } from "store/store";
 
 import { Label } from "./types";
@@ -33,6 +36,9 @@ const CredentialActions: FC<Props> = ({
   const wsControllerURL = useAppSelector(getWSControllerURL);
   const { running } = useAppSelector((state) =>
     getRemoveCredentialWithModels(state, credentialTag),
+  );
+  const replace = useAppSelector((state) =>
+    getReplaceCredential(state, credentialTag),
   );
 
   return (
@@ -78,6 +84,14 @@ const CredentialActions: FC<Props> = ({
                 if (!running) {
                   dispatch(
                     jujuActions.clearRemoveCredentialWithModels({
+                      credentialTag,
+                      wsControllerURL,
+                    }),
+                  );
+                }
+                if (!replace.running) {
+                  dispatch(
+                    jujuActions.clearReplaceCredential({
                       credentialTag,
                       wsControllerURL,
                     }),
