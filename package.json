@@ -79,7 +79,7 @@
     "react-hot-toast": "2.6.0",
     "react-json-tree": "0.20.0",
     "react-redux": "9.3.0",
-    "react-router": "8.3.0",
+    "react-router": "8.5.1",
     "redux": "5.0.1",
     "slice-ansi": "9.0.0",
     "strip-ansi": "7.2.0",
