@@ -1,7 +1,7 @@
 {
   "name": "juju-dashboard-actions",
   "version": "0.0.0",
-  "packageManager": "yarn@4.18.0",
+  "packageManager": "yarn@4.19.0",
   "type": "module",
   "scripts": {
     "build": "./scripts/build.sh",
@@ -17,10 +17,10 @@
   },
   "devDependencies": {
     "@octokit/types": "17.0.0",
-    "@vercel/ncc": "0.44.1",
+    "@vercel/ncc": "0.45.1",
     "eslint": "9.39.5",
     "typescript": "6.0.3",
     "vite": "8.2.4",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }

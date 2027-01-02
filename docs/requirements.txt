@@ -4,7 +4,7 @@ ulwazi~=1.0
 # Extensions previously auto-loaded by canonical-sphinx
 myst-parser~=4.0    # v5.0.0 causes version conflicts
 sphinx-autobuild==2024.10.3
-sphinx-design==0.6.1
+sphinx-design==0.8.0
 sphinxcontrib-jquery~=4.1
 sphinxext-opengraph~=0.13
 sphinx-rerediraffe~=0.1
@@ -24,4 +24,4 @@ sphinx-llm~=1.1
 sphinx-modern-pdf-style~=0.1
 
 # Vale dependencies
-vale==3.13.0.0
+vale==3.31.0.0

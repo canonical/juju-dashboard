@@ -16,7 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: "yarn"
@@ -25,12 +25,12 @@ jobs:
       - run: yarn test --coverage.enabled true
       - name: Upload coverage report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: juju-dashboard-coverage
           path: coverage
       - name: Run TICS analysis with github-action
-        uses: tiobe/tics-github-action@016a4d79f3027fe7b4a2901619a58c745ab7cadf # v3
+        uses: tiobe/tics-github-action@333078bc527399e5916a166bd1a3a788be5a01a9 # v3
         with:
           mode: qserver
           project: juju-dashboard
